@@ -651,18 +651,21 @@
   @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
   /* ── Redesign: Main / Reward tabs, search, days grouped in one card ── */
-  .acct-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 5px; margin: 4px 0 14px; background: #FFF; border-radius: 999px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-  .acct-tabs button { height: 42px; border: none; border-radius: 999px; background: none; font-family: Switzer, sans-serif; font-size: 14px; font-weight: 500; color: var(--On-Surface-Low); cursor: pointer; transition: background .2s, color .2s; }
-  .acct-tabs button.on { background: linear-gradient(160deg, #F0404A, #D91F29); color: #FFF; font-weight: 600; box-shadow: 0 4px 12px rgba(254,53,61,0.3); }
-  .th-search { display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 14px; margin-bottom: 18px; background: #FFF; border: 1px solid #D8D8DE; border-radius: 14px; }
+  /* Two separate pills: selected = red with white icon, other = light grey */
+  .acct-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+  .acct-tabs button { height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 999px; background: #EDEDF0; font-family: Switzer, sans-serif; font-size: 14px; font-weight: 500; color: var(--On-Surface); cursor: pointer; transition: background .2s, color .2s; }
+  .acct-tabs button.on { background: #D6101E; color: #FFF; }
+  .th-search { display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 14px; margin: 0; background: #FFF; border: 1px solid #D8D8DE; border-radius: 14px; }
   .th-search svg { width: 22px; height: 22px; stroke: var(--On-Surface); stroke-width: 2; fill: none; stroke-linecap: round; flex-shrink: 0; }
   .th-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: Switzer, sans-serif; font-size: 14px; color: var(--On-Surface); }
   .th-search input::placeholder { color: #A0A0AA; }
-  .day-h { margin: 4px 2px 10px; font-size: 15px; font-weight: 600; color: var(--On-Surface); }
+  .day-h { margin: 0 2px 10px; font-size: 15px; font-weight: 600; color: var(--On-Surface); }
   .day-card { background: #FFF; border-radius: 20px; padding: 6px 14px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
-  .tx { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+  .tx { display: flex; align-items: center; gap: 12px; padding: 11px 0; cursor: pointer; }
+  .tx:active { opacity: .7; }
   .tx .ic { width: 42px; height: 42px; border-radius: 12px; background: #FFE4E6; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .tx .ic svg { width: 18px; height: 18px; stroke: var(--Primary); stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .tx .ic img { width: 26px; height: 26px; object-fit: contain; }
+  .tx .ic svg { width: 22px; height: 22px; stroke: var(--Primary); stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .tx .in { flex: 1; min-width: 0; }
   .tx .in b { display: block; font-size: 14px; font-weight: 500; color: var(--On-Surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tx .in small { display: block; margin-top: 3px; font-size: 11px; color: var(--On-Surface-Low); }
@@ -832,23 +835,39 @@
   const at = (daysAgo, h, m) => { const d = new Date(now.getTime() - daysAgo * DAY); d.setHours(h, m, 0, 0); return d; };
   const TX = {
     main: [
-      { t: 'Money Withdrawal', ref: 'UG7VQSLPVR', amt: 220, d: at(0, 13, 23) },
-      { t: 'Airtime Top-up', ref: 'UG7VQK2M4D', amt: -50, d: at(0, 9, 41) },
-      { t: 'Received from Mikias Dereje', ref: 'UG6TR8XW2N', amt: 1000, d: at(1, 18, 5) },
-      { t: 'Sent to Hana Kagnew', ref: 'UG6TQ1ZP7A', amt: -1000, d: at(1, 13, 23) },
-      { t: 'London Cafe', ref: 'UG6TN4CV9E', amt: -350, d: at(1, 8, 12) },
-      { t: 'Ethiopia Electric Utility', ref: 'UG5SL0BH3K', amt: -5000, d: at(43, 13, 23) },
-      { t: 'Term Loan Disbursed', ref: 'UG5SK7FD1Q', amt: 3000, d: at(43, 10, 2) }
+      { t: 'Money Withdrawal', ic: 'withdraw', r: 'Withdraw Cash - Receipt.html', ref: 'UG7VQSLPVR', amt: 220, d: at(0, 13, 23) },
+      { t: 'Airtime Top-up', ic: 'airtime', r: 'Airtime Confirmation.html', ref: 'UG7VQK2M4D', amt: -50, d: at(0, 9, 41) },
+      { t: 'Received from Mikias Dereje', ic: 'transfer', r: 'Send Money Receipt.html', ref: 'UG6TR8XW2N', amt: 1000, d: at(1, 18, 5) },
+      { t: 'Sent to Hana Kagnew', ic: 'transfer', r: 'Send Money Receipt.html', ref: 'UG6TQ1ZP7A', amt: -1000, d: at(1, 13, 23) },
+      { t: 'London Cafe', ic: 'merchant', r: 'Merchant Payment Confirmation.html', ref: 'UG6TN4CV9E', amt: -350, d: at(1, 8, 12) },
+      { t: 'Ethiopia Electric Utility', ic: 'bill', r: 'Bill Payment Confirmation.html', ref: 'UG5SL0BH3K', amt: -5000, d: at(43, 13, 23) },
+      { t: 'Term Loan Disbursed', ic: 'credit', r: 'Term Loan - Receipt.html', loan: true, ref: 'UG5SK7FD1Q', amt: 3000, d: at(43, 10, 2) }
     ],
     reward: [
-      { t: 'Cashback Reward', ref: 'RW8KD2LQ0P', amt: 25, d: at(0, 11, 4) },
-      { t: 'Referral Bonus', ref: 'RW8KC9MX3T', amt: 100, d: at(3, 16, 40) },
-      { t: 'Reward Redeemed', ref: 'RW7JB5NV8S', amt: -60, d: at(12, 12, 15) }
+      { t: 'Cashback Reward', ic: 'reward', r: 'Add Money - Receipt.html', ref: 'RW8KD2LQ0P', amt: 25, d: at(0, 11, 4) },
+      { t: 'Referral Bonus', ic: 'reward', r: 'Add Money - Receipt.html', ref: 'RW8KC9MX3T', amt: 100, d: at(3, 16, 40) },
+      { t: 'Reward Redeemed', ic: 'merchant', r: 'Merchant Payment Confirmation.html', ref: 'RW7JB5NV8S', amt: -60, d: at(12, 12, 15) }
     ]
   };
   let acct = 'main';
-  const IN = '<svg viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="M15 17H7V9"/></svg>';
-  const OUT = '<svg viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>';
+  // Tap a transaction → its receipt (a Term Loan receipt needs the loan's details first)
+  function openReceipt(a, i) {
+    const x = TX[a][i]; if (!x || !x.r) return;
+    if (x.loan) sessionStorage.setItem('termLoanData', JSON.stringify({ kind: 'apply', offer: 'boa10', lender: 'Bank of Abyssinia', logo: 'assets/banks logo/abyssinya-bank.png',
+      product: '10-Day Term Loan', amount: x.amt, access: x.amt * 0.04, dailyFee: x.amt * 0.0015 * 10, total: x.amt * 1.055,
+      instalments: [{ n: 1, amount: x.amt * 1.055, due: new Date(+x.d + 10 * DAY).toISOString() }], due: new Date(+x.d + 10 * DAY).toISOString(), ref: x.ref, recorded: x.ref }));
+    location.href = x.r;
+  }
+  // Each row uses its service's icon (same files as the Home service tiles)
+  const SVC = {
+    transfer: '<img src="assets/Transfer Money.svg" alt="">',
+    merchant: '<img src="assets/Merchant Payemnt.svg" alt="">',
+    bill: '<img src="assets/Bill Payment.svg" alt="">',
+    airtime: '<img src="assets/Airtime Package.svg" alt="">',
+    credit: '<img src="assets/Credit.svg" alt="">',
+    withdraw: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="13" height="15" rx="1.5"/><rect x="7" y="9" width="7" height="6" rx="1"/><path d="M17 12h4M19 10l2 2-2 2"/></svg>',
+    reward: '<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8H8.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8zM12 8h3.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z"/></svg>'
+  };
   const fmt = n => Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const sameDay = (a, b) => a.toDateString() === b.toDateString();
   const dayLabel = d => sameDay(d, now) ? 'Today' : sameDay(d, new Date(now.getTime() - DAY)) ? 'Yesterday'
@@ -869,7 +888,7 @@
     const groups = [];
     list.forEach(x => { const k = dayLabel(x.d), g = groups.find(g => g.k === k); g ? g.items.push(x) : groups.push({ k, items: [x] }); });
     document.getElementById('txList').innerHTML = groups.length ? groups.map(g => `<div class="day-h">${g.k}</div><div class="day-card">${g.items.map(x => `
-      <div class="tx"><span class="ic">${x.amt > 0 ? IN : OUT}</span>
+      <div class="tx" role="button" tabindex="0" onclick="openReceipt('${acct}', ${TX[acct].indexOf(x)})"><span class="ic">${SVC[x.ic] || SVC.transfer}</span>
         <span class="in"><b>${x.t}</b><small>Ref: ${x.ref}</small></span>
         <span class="amt"><b class="${x.amt > 0 ? 'up' : 'down'}">${x.amt > 0 ? '+' : '-'}${fmt(x.amt)} ETB</b><small>${time(x.d)}</small></span></div>`).join('')}</div>`).join('')
       : '<p class="th-empty">No transactions match your search.</p>';
