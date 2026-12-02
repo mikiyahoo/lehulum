@@ -122,7 +122,7 @@
 
     <div class="sc-card" id="hero">
       <div class="mudaye-art-box state-waving" id="pocketMudayeBox" style="top:10px;bottom:auto;right:10px;width:115px;height:115px">
-        <img id="pocketMudayeImg" src="assets/Mudaye/Mudaye.png" alt="Mudaye" style="width:100%;height:100%;object-fit:contain">
+        <img id="pocketMudayeImg" src="assets/Mudaye/mudaye-hi.webp" alt="Mudaye" style="width:100%;height:100%;object-fit:contain">
       </div>
       <div class="s-label"><span id="pName"></span></div>
       <div class="s-amount"><span id="pBal"></span><small>ETB</small></div>
@@ -130,7 +130,7 @@
     </div>
     <!-- Ready: a new saving with no money yet -->
     <div class="ready" id="ready">
-      <img src="assets/Mudaye/Mudaye About to save.png" alt="Mudaye">
+      <img id="readyMudaye" src="assets/Mudaye/mudaye-hi.webp" alt="Mudaye">
       <b>Your saving is ready</b>
       <p id="readyTxt">Make your first deposit to start earning interest</p>
       <button class="r-dep" type="button" id="readyGo" onclick="move('deposit')">Deposit Now</button>
@@ -178,7 +178,7 @@
   <div class="toast" id="toast"></div>
 </div>
 
-<script src="savings-store.js?v=20261125d"></script>
+<script src="savings-store.js?v=20261202w"></script>
 <script src="savings-ui.js?v=20261125e"></script>
 <script>
   const $ = id => document.getElementById(id);
@@ -200,19 +200,11 @@
   // Configure Mudaye mascot in pocket hero
   const mBox = $('pocketMudayeBox'), mImg = $('pocketMudayeImg');
   if (mBox && mImg) {
-    if (p.target && bal >= p.target.amount) {
-      mImg.src = 'assets/Mudaye/Muday Saved.png';
-      mBox.className = 'mudaye-art-box state-saved';
-    } else if (bal <= 0) {
-      mImg.src = 'assets/Mudaye/Muday Sad.png';
-      mBox.className = 'mudaye-art-box state-sad';
-    } else if (p.target && SV.pctOf(p) >= 70) {
-      mImg.src = 'assets/Mudaye/Mudaye About to save.png';
-      mBox.className = 'mudaye-art-box state-about';
-    } else {
-      mImg.src = 'assets/Mudaye/Mudaye.png';
-      mBox.className = 'mudaye-art-box state-waving';
-    }
+    // Money Saved! / Save Now / Deposit Now for this saving (SV.mudaye rules)
+    const st = SV.mudaye(SV.load(), { pocket: p.id });
+    SV.paintMudaye(st, mImg);
+    mBox.className = 'mudaye-art-box ' + ({ coin: 'state-saved', sad: 'state-sad', hi: 'state-waving' }[st.key]);
+    if ($('readyMudaye')) $('readyMudaye').src = SV.MUDAYE.hi.img;
   }
 
   // Populate account details in 3-dot menu
@@ -252,6 +244,8 @@
     ? `Increase target from ${fmt(p.target.amount)} to ${fmt(suggestedTarget)} ETB by ${SV.dateStr(p.target.by)}`
     : 'Set a savings target');
   $('goalCard').onclick = () => location.href = `Savings - Target.html?id=${p.id}`;
+  // Upgraded already this session → hide "Upgrade Your Target" (it comes back next session)
+  try { if (p.target && sessionStorage.getItem('svUpgraded_' + p.id)) $('goalCard').style.display = 'none'; } catch (e) {}
   $('goalCard').onkeydown = e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('goalCard').click(); }
   };
@@ -312,7 +306,7 @@
         q.target = { amount: up.amount, from: (q.target && q.target.from) || new Date().toISOString(), by: up.by };
         q.kind = 'target';
         if (up.auto) q.auto = up.auto; else if (up.autoOff) q.auto = null;
-        SV.save(S2); sessionStorage.removeItem('svPendingTarget');
+        SV.save(S2); sessionStorage.removeItem('svPendingTarget'); sessionStorage.setItem('svUpgraded_' + p.id, '1');
         history.replaceState(null, '', location.pathname + '?id=' + p.id + '&done=upgraded');
         location.reload();
       }

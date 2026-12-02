@@ -77,7 +77,7 @@
         </div>
         <div class="slide sc-card">
           <button class="sv-bubble" type="button" onclick="depositNow()">Deposit now<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-          <img class="sv-mudaye" src="assets/Mudaye/Mudaye.png" alt="Mudaye" onclick="depositNow()">
+          <img class="sv-mudaye" src="assets/Mudaye/mudaye-hi.webp" alt="Mudaye" onclick="depositNow()">
       <div class="s-label"><span id="tLabel"></span> <button class="eye" id="eyeBtn" title="Show balances"><svg viewBox="0 0 24 24"><path d="M1 12s4-7.5 11-7.5S23 12 23 12s-4 7.5-11 7.5S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <div class="s-amount"><span data-mask="" id="tTotal">******</span><small>ETB</small></div>
       <div class="s-stats">
@@ -145,7 +145,7 @@
   </div>
 </div>
 
-<script src="savings-store.js?v=20261125d"></script>
+<script src="savings-store.js?v=20261202w"></script>
 <script src="savings-ui.js?v=20261125e"></script>
 <script>
   const $ = id => document.getElementById(id);
@@ -168,6 +168,7 @@
   }
   const type = new URLSearchParams(location.search).get('type') === 'individual' ? 'individual' : 'target';
   const S = SV.load(), tgt = type === 'target';
+  SV.paintMudaye(SV.mudaye(S, { kind: type }), document.querySelector('.sv-mudaye'), document.querySelector('.sv-bubble'));
   const behind = p => SV.statusOf(p).key === 'behind';
   const list = S.pockets.filter(p => p.kind === type).sort((a, b) => tgt ? behind(a) - behind(b) : 0);
   const name = tgt ? 'Target Saving' : 'Individual Saving';

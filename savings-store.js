@@ -191,7 +191,64 @@
     count: s.pockets.length + openDeposits(s).length + groupsOf(s).length
   });
 
-  window.SV = { RATE, TARGET_MIN, PARTNER, PLANS, ME, CONTACTS, LEAVE_NEEDED, fmt, dateStr, iso, addMonths, load, save, balanceOf, interestOf, daysLeft, pctOf, statusOf, monthlyNeeded, newId, totals,
+  /* ── Mudaye: one pose + message per visit ──
+     1 Coin deposit "Money Saved!" — they saved since they last saw Mudaye (once per deposit)
+     2 Sad "Save Now"              — balance 0, no deposit for 30+ days, or behind on a target;
+                                     at most once per session, never right after a withdrawal
+     3 Jumping Hi "Deposit Now"    — every other case (the default greeting)
+     Animated WebP (200×200, transparent); the PNG stills are used when the phone asks for reduced motion. */
+  const MUDAYE = {
+    hi:   { key: 'hi',   img: 'assets/Mudaye/mudaye-hi.webp',   still: 'assets/Mudaye/Mudaye.png',      msg: 'Deposit Now' },
+    coin: { key: 'coin', img: 'assets/Mudaye/mudaye-coin.webp', still: 'assets/Mudaye/Muday Saved.png', msg: 'Money Saved!' },
+    sad:  { key: 'sad',  img: 'assets/Mudaye/mudaye-sad.webp',  still: 'assets/Mudaye/Muday Sad.png',   msg: 'Save Now' }
+  };
+  const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  // scope: 'all' · 'fixed' · 'group' · { kind: 'target' | 'individual' } · { pocket: id } · { deposit: id }
+  function mudaye(s, scope) {
+    scope = scope || 'all';
+    const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    const ss = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+    const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
+    const all = scope === 'all';
+    const pockets = s.pockets.filter(p => all || (scope.kind && p.kind === scope.kind) || (scope.pocket && p.id === scope.pocket));
+    const deps = (s.deposits || []).filter(d => !d.closed && (all || scope === 'fixed' || (scope.deposit && d.id === scope.deposit)));
+    const groups = (all || scope === 'group') ? groupsOf(s) : [];
+    const bal = pockets.reduce((a, p) => a + balanceOf(p), 0) + deps.reduce((a, d) => a + d.principal, 0) + groups.reduce((a, g) => a + memberTotal(g, 'me'), 0);
+    const dates = [].concat(
+      ...pockets.map(p => p.txns.filter(t => t.type !== 'WITHDRAW').map(t => +new Date(t.on))),
+      deps.map(d => +new Date(d.opened)),
+      ...groups.map(g => g.txns.filter(t => t.by === 'me' && t.type !== 'WITHDRAW').map(t => +new Date(t.on))));
+    const lastDep = dates.length ? Math.max(...dates) : 0;
+    const behind = pockets.some(p => p.target && statusOf(p).key === 'behind');
+    const done = new URLSearchParams(location.search).get('done') || '';
+    const justWithdrew = /withdraw|close|early|mature/.test(done)
+      || pockets.some(p => p.txns.some(t => t.type === 'WITHDRAW' && Date.now() - new Date(t.on) < 10 * 60e3));
+    // 1 · saved since last seen (first visit ever just records what is there)
+    const seen = ls('mdSeenDep');
+    if (seen === null) lsSet('mdSeenDep', String(lastDep));
+    if (lastDep && ((seen !== null && lastDep > +seen) || done === 'deposit')) {
+      lsSet('mdSeenDep', String(Math.max(lastDep, +(seen || 0))));
+      return MUDAYE.coin;
+    }
+    // 2 · empty, idle 30+ days or behind — once per session, not right after a withdrawal
+    const idle = !lastDep || Date.now() - lastDep > 30 * DAY;
+    if ((bal <= 0 || idle || behind) && !justWithdrew && !ss('mdSadShown')) {
+      ssSet('mdSadShown', '1');
+      return MUDAYE.sad;
+    }
+    return MUDAYE.hi;
+  }
+  // Put the pose on an <img> and the message on a "Deposit now" bubble (keeps its arrow)
+  function paintMudaye(st, img, bubble) {
+    if (img) { img.src = reducedMotion() ? st.still : st.img; img.dataset.mudaye = st.key; }
+    if (bubble) {
+      const t = [...bubble.childNodes].find(n => n.nodeType === 3);
+      if (t) t.nodeValue = st.msg; else bubble.insertBefore(document.createTextNode(st.msg), bubble.firstChild);
+    }
+  }
+
+  window.SV = { MUDAYE, mudaye, paintMudaye, RATE, TARGET_MIN, PARTNER, PLANS, ME, CONTACTS, LEAVE_NEEDED, fmt, dateStr, iso, addMonths, load, save, balanceOf, interestOf, daysLeft, pctOf, statusOf, monthlyNeeded, newId, totals,
     maturityOf, termDays, fdStatus, elapsed, accrued, maturedTotal, daysToMaturity, projected, history,
     person, fmtPhone, memberTotal, memberInterest, leavePayout, joined, membersLine, canWithdraw, groupsOf, openDeposits,
     AUTO_MIN, FREQS, nextRun, runsUntil, suggested, reachesOn, autoLine, applyAuto, notice, takeNotices };

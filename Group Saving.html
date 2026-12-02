@@ -62,7 +62,7 @@
 
         <div class="slide sc-card" id="totalCard">
           <button class="sv-bubble" type="button" onclick="depositNow()">Deposit now<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-          <img class="sv-mudaye" src="assets/Mudaye/Mudaye.png" alt="Mudaye" onclick="depositNow()">
+          <img class="sv-mudaye" src="assets/Mudaye/mudaye-hi.webp" alt="Mudaye" onclick="depositNow()">
           <div class="s-label">Total Group Savings <button class="eye" id="eyeBtn" title="Show balances"><svg viewBox="0 0 24 24"><path d="M1 12s4-7.5 11-7.5S23 12 23 12s-4 7.5-11 7.5S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
           <div class="s-amount"><span data-mask="" id="tTotal">******</span><small>ETB</small></div>
           <div class="s-stats">
@@ -128,7 +128,7 @@
   <div class="toast" id="toast"></div>
 </div>
 
-<script src="savings-store.js?v=20261125d"></script>
+<script src="savings-store.js?v=20261202w"></script>
 <script src="savings-ui.js?v=20261125e"></script>
 <script>
   const $ = id => document.getElementById(id);
@@ -163,6 +163,7 @@
         : `<div class="lv-btns${g.admin === 'me' ? '' : ' one'}">${g.admin === 'me' ? '<button onclick="askDecline()">Decline</button>' : ''}<button class="yes" onclick="approve()">Approve</button></div>`}</div>`;
   }
   const S = SV.load(), G = SV.groupsOf(S);
+  SV.paintMudaye(SV.mudaye(S, 'group'), document.querySelector('.sv-mudaye'), document.querySelector('.sv-bubble'));
   $('tTotal').dataset.mask = fmt(G.reduce((s, g) => s + SV.balanceOf(g), 0));
   $('tMine').textContent = fmt(G.reduce((s, g) => s + SV.memberTotal(g, 'me'), 0));
   $('tCount').textContent = G.length;

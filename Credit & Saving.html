@@ -127,7 +127,7 @@
         <div class="slide sc-card">
           <!-- Mudaye with a "Deposit now" message bubble -->
           <button class="sv-bubble" type="button" onclick="depositNow()">Deposit now<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-          <img class="sv-mudaye" src="assets/Mudaye/Mudaye.png" alt="Mudaye" onclick="depositNow()">
+          <img class="sv-mudaye" src="assets/Mudaye/mudaye-hi.webp" alt="Mudaye" onclick="depositNow()">
           <div class="s-label">Total Savings <button class="eye" data-eye title="Show balances"><svg viewBox="0 0 24 24"><path d="M1 12s4-7.5 11-7.5S23 12 23 12s-4 7.5-11 7.5S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
           <div class="s-amount"><span class="mask" id="svTotal" data-value="30,000.00">******</span><small>ETB</small></div>
           <div class="sv-stats">
@@ -205,7 +205,7 @@
 </div>
 
 <script src="term-loan-store.js"></script>
-<script src="savings-store.js?v=20261125d"></script>
+<script src="savings-store.js?v=20261202w"></script>
 <script>
   // Upcoming payments (live): the next unpaid instalment of each active loan,
   // then Errif if anything is owed; Pay opens the loan / Errif to choose there
@@ -246,6 +246,7 @@
   (function () {
     // Savings card: live totals from the savings store
     const SVS = SV.load(), SVT = SV.totals(SVS);
+    SV.paintMudaye(SV.mudaye(SVS, 'all'), document.querySelector('.sv-mudaye'), document.querySelector('.sv-bubble'));
     document.getElementById('svTotal').dataset.value = SV.fmt(SVT.saved);
     document.getElementById('svInt').textContent = '+' + SV.fmt(SVT.interest);
     document.getElementById('svCount').textContent = SVT.count;

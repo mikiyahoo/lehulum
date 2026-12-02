@@ -182,7 +182,7 @@
           <!-- Total balance card (Slide 2 for active state) -->
           <div class="slide sc-card" id="totalCard">
             <button class="sv-bubble" type="button" onclick="depositNow()">Deposit now<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-            <img class="sv-mudaye" src="assets/Mudaye/Mudaye.png" alt="Mudaye" onclick="depositNow()">
+            <img class="sv-mudaye" src="assets/Mudaye/mudaye-hi.webp" alt="Mudaye" onclick="depositNow()">
             <div class="s-label">Total Savings <button class="eye" id="eyeBtn" title="Show balances"><svg viewBox="0 0 24 24"><path d="M1 12s4-7.5 11-7.5S23 12 23 12s-4 7.5-11 7.5S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
             <div class="s-amount"><span class="mask" id="tSaved" data-value="">******</span><small>ETB</small></div>
             <div class="s-stats">
@@ -312,7 +312,7 @@
   <div class="ok-toast" id="optToast" role="status"><span class="ok-ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>Successfully Opted-In!</b><small>You have successfully opted in to M-PESA Saving</small></span></div>
 </div>
 
-<script src="savings-store.js?v=20261125d"></script>
+<script src="savings-store.js?v=20261202w"></script>
 <script src="savings-ui.js?v=20261125e"></script>
 <script>
   const $ = id => document.getElementById(id);
@@ -384,6 +384,9 @@
 
   applyMudayeHome(STATE_ORDER[currentHomeMudaye]);
 
+  // Mudaye on the total card: Money Saved! / Save Now / Deposit Now (SV.mudaye rules)
+  if (S.optedIn) SV.paintMudaye(SV.mudaye(S, 'all'), document.querySelector('#totalCard .sv-mudaye'), document.querySelector('#totalCard .sv-bubble'));
+
   // First-time activation: tick the terms (Got It on the terms page ticks it too) → Activate → PIN
   if (new URLSearchParams(location.search).get('terms') === '1' && $('oiAgree')) { $('oiAgree').checked = true; $('oiGo').disabled = false; }
   function activateSavings() {
@@ -405,7 +408,6 @@
     $('remindSlide').style.display = 'none';
     $('dots').style.display = 'none';
     $('cnt').textContent = '0 active';
-    document.querySelector('#totalCard .sv-mudaye').src = 'assets/Mudaye/Muday Sad.png';   // nothing saved yet
     $('tSaved').classList.add('zero');
     if ($('newSavingBar')) $('newSavingBar').style.display = '';
   } else {
