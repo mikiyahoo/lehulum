@@ -182,13 +182,14 @@
     { id: 'dstv',     name: 'DSTV',                       tile: 'DSTV Payment',             full: 'DSTV Ethiopia',              category: 'TV',        abbr: 'DS', logo: 'assets/bill pay logos/dstv_logo.png' },
     { id: 'airlines', name: 'ET Airlines',                tile: 'ET Airlines',              full: 'ET Airlines',                category: 'Travel',    abbr: 'EA', logo: 'assets/bill pay logos/ethiopia_airlines_logo.png' },
     { id: 'school',   name: 'School',                     tile: 'School Payment',           full: 'School Fees',                category: 'Education', abbr: 'SC', glyph: 'school',   bg: '#F5901E' },
+    { id: 'amhara-revenue', name: 'Amhara Revenue Bureau', tile: 'Amhara Revenue Bureau',     full: 'Amhara Revenue Bureau',       category: 'Government', abbr: 'AR', logo: 'assets/bill pay logos/amhara_revenue_bureau.jpg' },
     { id: 'insurance',name: 'Insurance',                  tile: 'Insurance Payment',        full: 'Insurance Premium',          category: 'Insurance', abbr: 'IN', glyph: 'umbrella', bg: '#4A57D6' },
     { id: 'telecom',  name: 'Ethio Telecom',              full: 'Ethio Telecom Postpaid',     category: 'Telecom',   abbr: 'ET', logo: 'assets/ethio-tele-logo.jpg' },
     { id: 'customs',  name: 'Ethiopian Customs',          full: 'Ethiopian Customs Commission', category: 'Government', abbr: 'EC', logo: 'assets/bill pay logos/ethiopia_custom_logo.jpg' }
   ];
 
-  // The design shows six tiles; search widens the list to everything on file.
-  const PRIMARY = ['eeu', 'water', 'dstv', 'airlines', 'school', 'insurance'];
+  // The featured tiles show the primary billers; search widens the list to everything on file.
+  const PRIMARY = ['eeu', 'water', 'dstv', 'airlines', 'school', 'amhara-revenue', 'insurance'];
 
   const FAVORITES = [
     { label: 'Mom EEU',  biller: 'eeu',      account: '1172711212' },
@@ -266,6 +267,7 @@
     if (b.id === 'water') { window.location.href = 'Bill Payment_Water Town.html'; return; }
     if (b.id === 'airlines') { window.location.href = 'Bill Payment_Airlines.html'; return; }
     if (b.id === 'dstv') { window.location.href = 'Bill Payment_DSTV Card.html'; return; }
+    if (b.id === 'amhara-revenue') { window.location.href = 'Bill Payment_Amhara Revenue Bureau.html'; return; }
     // Insurance is collected by several companies; the list picks one first.
     if (b.id === 'insurance') { window.location.href = 'Bill Payment_Insurance Company.html'; return; }
     // School fees always run through Awash Bank.

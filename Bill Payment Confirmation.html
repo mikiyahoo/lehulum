@@ -525,6 +525,8 @@
   // An entry screen can name its own reference rows; otherwise a post-paid bill
   // settles a contract for a month and prepaid buys credit against a meter serial.
   const isPrepaid = payData.plan === 'pre';
+  if (payData.referenceLabel) $('detailRefLabel').textContent = payData.referenceLabel;
+  else if (!payData.receiptRows) $('detailRefLabel').textContent = isPrepaid ? 'Serial Number' : 'Contract Number';
   if (payData.receiptRows) {
     $('detailExtraRows').innerHTML = payData.receiptRows.map(r =>
       '<div class="detail-row">' +
@@ -532,7 +534,6 @@
         '<span class="value">' + r.value + '</span>' +
       '</div>').join('');
   } else {
-    $('detailRefLabel').textContent = isPrepaid ? 'Serial Number' : 'Contract Number';
     if (payData.billMonth) {
       $('detailMonth').textContent = payData.billMonth;
       $('monthRow').style.display = '';

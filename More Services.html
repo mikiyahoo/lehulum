@@ -29,43 +29,45 @@
   .status-icons svg { width: 18px; height: 18px; }
 
   /* ── Header ── */
-  .header-nav { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 12px; background: var(--Background); flex-shrink: 0; }
+  .header-nav { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 2px; background: var(--Background); flex-shrink: 0; }
   .back-btn { width: 36px; height: 36px; border-radius: 50%; background: transparent; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
   .back-btn:hover { background: rgba(0,0,0,0.05); }
   .back-btn svg { width: 22px; height: 22px; stroke: var(--On-Surface); stroke-width: 1.8px; fill: none; }
   .header-title { color: var(--On-Surface); font-family: Switzer, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: 0.3px; flex: 1; text-align: center; }
 
-  .scroll { flex: 1; overflow-y: auto; padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 13px; }
   .scroll::-webkit-scrollbar { width: 0; }
   /* Keep sections at their own height when the list is taller than the screen */
   .scroll > * { flex-shrink: 0; }
 
   /* ── Search ── */
-  .search-row { display: flex; align-items: center; gap: 12px; background: #FFF; border: 1px solid #C9CAD0; border-radius: 13px; padding: 0 16px; height: 50px; box-shadow: none; flex-shrink: 0; }
+  .search-row { display: flex; align-items: center; gap: 10px; background: #FFF; border: 1px solid #D5D7DE; border-radius: 13px; padding: 0 13px; height: 46px; box-shadow: none; flex-shrink: 0; }
   .search-row svg { width: 22px; height: 22px; stroke: #24252a; stroke-width: 1.8; fill: none; flex-shrink: 0; }
-  .search-input { flex: 1; min-width: 0; border: none; background: transparent; font-family: Switzer, sans-serif; font-size: 14px; color: var(--On-Surface); outline: none; }
+  .search-input { flex: 1; min-width: 0; border: none; background: transparent; font-family: Switzer, sans-serif; font-size: 13px; color: var(--On-Surface); outline: none; }
   .search-input::placeholder { color: var(--On-Surface-Low); }
 
   /* ── Services grid ── */
-  .services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 10px; border-radius: 28px; background: #FFF; }
-  .service-tile { background: #FDFDFD; border: 1px solid #ECEEF1; border-radius: 24px; padding: 12px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; box-shadow: none; min-height: 100px; }
+  .services-panel { padding: 8px; border-radius: 20px; background: #FFF; flex-shrink: 0; }
+  .services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 0; background: transparent; }
+  .service-tile { background: #FDFDFD; border: 1px solid #ECEEF1; border-radius: 16px; padding: 9px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; box-shadow: none; min-height: 88px; }
+  #quickPanel .service-tile { min-height: 90px; }
   .service-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
-  .tile-icon { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #E63245; flex-shrink: 0; }
+  .tile-icon { width: 35px; height: 35px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #E63245; flex-shrink: 0; }
   .tile-icon.logo { background: transparent; border: 0; padding: 0; overflow: hidden; }
-  .tile-icon.logo img { width: 100%; height: 100%; object-fit: cover; }
+  .tile-icon.logo img { width: 100%; height: 100%; object-fit: contain; }
   .msi { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
   .tile-icon .msi { font-size: 23px; color: #FFF; }
-  .tile-label { font-family: Switzer, sans-serif; font-size: 14px; font-weight: 400; color: var(--On-Surface); text-align: center; line-height: 1.3; }
+  .tile-label { font-family: Switzer, sans-serif; font-size: 12px; font-weight: 400; color: var(--On-Surface); text-align: center; line-height: 1.25; }
 
   .empty-state { display: none; text-align: center; font-family: Switzer, sans-serif; font-size: 13px; color: var(--On-Surface-Low); padding: 24px 0; }
 
   /* ── Promo banner ── */
-  .promo-banner { position: relative; border-radius: 20px; overflow: hidden; background: url('assets/banner-ads-bg.png') center / cover no-repeat; padding: 16px 18px 50px 18px; min-height: 120px; display: flex; flex-direction: column; justify-content: flex-start; cursor: pointer; }
-  .promo-banner h3 { font-family: Switzer, sans-serif; font-size: 14px; font-weight: 800; color: #FFF; line-height: 1.25; position: relative; z-index: 2; margin-bottom: 3px; letter-spacing: 0; text-transform: uppercase; }
+  .promo-banner { position: relative; border-radius: 18px; overflow: hidden; background: url('assets/banner-ads-bg.png') center / cover no-repeat; padding: 13px 15px 40px; min-height: 96px; display: flex; flex-direction: column; justify-content: flex-start; cursor: pointer; }
+  .promo-banner h3 { font-family: Switzer, sans-serif; font-size: 12px; font-weight: 800; color: #FFF; line-height: 1.2; position: relative; z-index: 2; margin-bottom: 3px; letter-spacing: 0; text-transform: uppercase; }
   .promo-banner p { font-family: Switzer, sans-serif; font-size: 9px; font-weight: 500; color: rgba(255,255,255,0.9); line-height: 1.4; position: relative; z-index: 2; margin-bottom: 0; }
 
   /* Modern CTA button */
-  .promo-cta { position: absolute; bottom: 14px; left: 18px; z-index: 10; display: flex; align-items: center; gap: 5px; background: #FFF; color: #1C1C21; font-family: Switzer, sans-serif; font-size: 10.5px; font-weight: 700; border: none; border-radius: 999px; padding: 8px 13px 8px 16px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.15); transition: all 0.2s; letter-spacing: 0.3px; }
+  .promo-cta { position: absolute; bottom: 10px; left: 15px; z-index: 10; display: flex; align-items: center; gap: 5px; background: #FFF; color: #1C1C21; font-family: Switzer, sans-serif; font-size: 9px; font-weight: 700; border: none; border-radius: 999px; padding: 6px 10px 6px 12px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.15); transition: all 0.2s; letter-spacing: 0.2px; }
   .promo-cta svg { width: 13px; height: 13px; stroke: #FE353D; stroke-width: 2.4; fill: none; }
   .promo-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.2); }
   .promo-cta:active { transform: translateY(0); }
@@ -74,7 +76,8 @@
 <style>
   /* Keep the reference status bar visible on phone-sized previews. */
   @media (max-width: 480px) {
-    .status-bar { height: 44px !important; min-height: 44px !important; padding: 14px 24px 8px !important; }
+    .header-nav { padding: 0 16px 2px; }
+    .status-bar { height: 44px !important; min-height: 44px !important; padding: 14px 12px 8px !important; }
     .status-bar > .time { display: block !important; }
     .status-bar > .status-icons { display: flex !important; }
   }
@@ -105,10 +108,11 @@
 
       <div class="search-row">
         <i data-lucide="search"></i>
-        <input class="search-input" type="text" placeholder="Search services, categories or brands..." oninput="filterServices(this.value)">
+        <input class="search-input" type="text" placeholder="Search more services" oninput="filterServices(this.value)">
       </div>
 
-      <div class="services-grid" id="servicesGrid">
+      <div class="services-panel" id="quickPanel">
+      <div class="services-grid">
 
         <div class="service-tile" data-name="withdraw cash out agent atm" onclick="window.location.href='Withdraw Cash - Option 2.html'">
           <div class="tile-icon"><span class="msi">payments</span></div>
@@ -118,6 +122,26 @@
         <div class="service-tile" data-name="buy ticket event bus" onclick="window.location.href='Buy Ticket.html'">
           <div class="tile-icon"><span class="msi">confirmation_number</span></div>
           <span class="tile-label">Event &amp; Tickets</span>
+        </div>
+
+        <div class="service-tile" data-name="government tax amhara revenue bureau" onclick="window.location.href='Bill Payment_Government.html'">
+          <div class="tile-icon"><span class="msi">account_balance</span></div>
+          <span class="tile-label">Government</span>
+        </div>
+      </div>
+      </div>
+
+      <div class="services-panel" id="partnerPanel">
+      <div class="services-grid" id="servicesGrid">
+
+        <div class="service-tile" data-name="income protection insurance cover claims" onclick="window.location.href='Income Protection.html'">
+          <div class="tile-icon"><span class="msi">health_and_safety</span></div>
+          <span class="tile-label">Income Protection</span>
+        </div>
+
+        <div class="service-tile" data-name="expense bill tracker recurring goals reminders" onclick="window.location.href='Trackers.html'">
+          <div class="tile-icon"><span class="msi">analytics</span></div>
+          <span class="tile-label">Trackers</span>
         </div>
 
         <div class="service-tile" data-name="ride taxi transport" onclick="window.location.href='Coming Soon.html?f=Ride%20Payment&back=More%20Services.html'">
@@ -156,6 +180,7 @@
         </div>
 
       </div>
+      </div>
 
       <!-- Keep the AI credits promotion below the service tiles. -->
       <div class="promo-banner" onclick="window.location.href='Pay Merchant.html'">
@@ -172,6 +197,7 @@
       <div class="empty-state" id="emptyState">No services match your search.</div>
 
     </div>
+    <div class="home-indicator" style="width:98px;height:4px;border-radius:9px;margin:4px auto 7px;background:#BBC1CE;flex-shrink:0;"></div>
   </div>
 </div>
 
@@ -182,7 +208,7 @@
 
   function applyFilters() {
     let visible = 0;
-    document.querySelectorAll('#servicesGrid .service-tile').forEach(t => {
+    document.querySelectorAll('.service-tile').forEach(t => {
       const label = (t.querySelector('.tile-label').textContent || '').toLowerCase().replace(/\s+/g, ' ');
       const keys = t.dataset.name || '';
       const matchQuery = query === '' || label.indexOf(query) !== -1 || keys.indexOf(query) !== -1;
@@ -190,6 +216,8 @@
       t.style.display = show ? '' : 'none';
       if (show) visible++;
     });
+    document.getElementById('quickPanel').style.display = [...document.querySelectorAll('#quickPanel .service-tile')].some(t => t.style.display !== 'none') ? '' : 'none';
+    document.getElementById('partnerPanel').style.display = [...document.querySelectorAll('#partnerPanel .service-tile')].some(t => t.style.display !== 'none') ? '' : 'none';
     document.getElementById('emptyState').style.display = visible === 0 ? 'block' : 'none';
   }
 

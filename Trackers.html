@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense &amp; Bill Tracker — M-PESA</title>
+<style>
+  @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
+  :root {
+    --Primary:#FE353D; --Primary-Dark:#C41520; --Primary-Light:#FFF1F2;
+    --On-Surface:#1C1C21; --On-Surface-Low:#7C7C87; --Border:#EFEFF2;
+    --Field:#F8F8F9; --Field-Border:#EFEFF1; --Background:#F5F5F5;
+    --Success:#16A34A; --Success-Light:#E8F9EE;
+    --Warn:#B45309; --Warn-Light:#FEF3C7;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:Switzer,sans-serif; background:transparent; display:flex; justify-content:center; align-items:center; min-height:100vh; padding:20px; color:var(--On-Surface); }
+  button,input,select { font:inherit; }
+  button { -webkit-tap-highlight-color:transparent; }
+
+  .phone-frame { width:360px; height:780px; background:var(--Background); border-radius:30px; overflow:hidden; position:relative; box-shadow:0 20px 60px rgba(0,0,0,.15); display:flex; flex-direction:column; }
+  .app-content { height:100%; min-height:0; display:flex; flex-direction:column; position:relative; }
+
+  /* Red Patterned Top Header (matches Bill / Tax Payment style) */
+  .top-header {
+    position:relative; overflow:hidden; flex-shrink:0;
+    background:linear-gradient(135deg, #FE353D 0%, #E0262D 100%);
+    color:#FFF;
+  }
+  .top-header::after {
+    content:''; position:absolute; right:0; bottom:0; width:52%; height:90px; opacity:.12;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.2)),repeating-linear-gradient(90deg,transparent 0 13px,rgba(255,255,255,.2) 13px 21px,transparent 21px 30px);
+    clip-path:polygon(0 45%,12% 45%,12% 24%,22% 24%,22% 38%,36% 38%,36% 8%,50% 8%,50% 30%,65% 30%,65% 0,81% 0,81% 42%,100% 42%,100% 100%,0 100%);
+    pointer-events:none;
+  }
+  .status-bar { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; padding:14px 24px 8px; color:#FFF; }
+  .status-bar .time { font-size:14px; font-weight:600; color:#FFF; }
+  .status-icons { display:flex; align-items:center; gap:6px; }
+  .status-icons svg { width:18px; height:18px; }
+
+  .header-nav { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; padding:4px 16px 26px; color:#FFF; }
+  .icon-btn { width:36px; height:36px; border:0; border-radius:50%; background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .icon-btn:hover { background:rgba(255,255,255,.14); }
+  .icon-btn svg { width:21px; height:21px; stroke:#FFF; stroke-width:1.9; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .header-title { flex:1; text-align:center; color:#FFF; font-size:17px; font-weight:700; }
+  .hdr-actions { display:flex; align-items:center; gap:2px; }
+
+  /* Floating White Summary Card overlapping Red Header */
+  .summary-banner {
+    position:relative; z-index:2; display:flex; align-items:center; gap:13px;
+    margin:-22px 16px 0; padding:14px 16px; min-height:76px;
+    background:#FFF; border:1px solid var(--Border); border-radius:20px;
+    box-shadow:0 9px 22px rgba(31,40,63,.08); flex-shrink:0;
+  }
+  .sb-ic {
+    width:46px; height:46px; border-radius:14px; background:var(--Primary-Light); color:var(--Primary);
+    display:grid; place-items:center; flex-shrink:0;
+  }
+  .sb-ic svg { width:22px; height:22px; stroke:currentColor; stroke-width:1.9; fill:none; }
+  .sb-copy { flex:1; min-width:0; }
+  .sb-copy small { display:block; font-size:11.5px; color:var(--On-Surface-Low); font-weight:500; }
+  .sb-copy strong { display:block; margin-top:2px; font-size:20px; font-weight:700; letter-spacing:-.3px; color:var(--On-Surface); }
+  .sb-pill { padding:5px 10px; border-radius:999px; background:var(--Primary-Light); color:var(--Primary-Dark); font-size:11px; font-weight:700; white-space:nowrap; }
+  .sb-pill.ok { background:var(--Success-Light); color:var(--Success); }
+
+  /* Scroll & Bottom */
+  .scroll { flex:1; min-height:0; overflow-y:auto; padding:14px 16px 18px; display:flex; flex-direction:column; gap:12px; }
+  .scroll > * { flex-shrink:0; }
+  .scroll::-webkit-scrollbar { width:0; }
+
+  .bottom-area { flex-shrink:0; padding:10px 16px 8px; background:var(--Background); border-top:1px solid rgba(232,232,236,.8); }
+  .primary-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:52px; border:0; border-radius:14px; background:var(--Primary); color:#FFF; font-size:15px; font-weight:600; cursor:pointer; box-shadow:0 4px 16px rgba(254,53,61,.25); transition:background .15s, transform .12s; }
+  .primary-btn:hover { background:#E52E36; }
+  .primary-btn:active { transform:scale(.985); }
+  .primary-btn svg { width:18px; height:18px; stroke:currentColor; stroke-width:2.1; fill:none; }
+  .home-indicator { flex-shrink:0; width:98px; height:4px; border-radius:9px; margin:2px auto 7px; background:#BFC0C8; }
+
+  /* Quick 4-Tile Switcher */
+  .quick-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .q-tile {
+    display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 4px;
+    border-radius:16px; background:#FFF; border:1px solid var(--Border); cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.03); transition:border-color .15s;
+  }
+  .q-tile.on { border-color:var(--Primary); background:var(--Primary-Light); }
+  .q-tile i { width:32px; height:32px; border-radius:10px; background:var(--Primary-Light); color:var(--Primary); display:grid; place-items:center; }
+  .q-tile.on i { background:var(--Primary); color:#FFF; }
+  .q-tile i svg { width:17px; height:17px; stroke:currentColor; stroke-width:1.9; fill:none; }
+  .q-tile span { font-size:11px; font-weight:600; color:var(--On-Surface); text-align:center; }
+
+  /* Clean White Cards (Bill Payment style) */
+  .sec-row { display:flex; align-items:center; justify-content:space-between; margin:2px 2px -4px; }
+  .sec-row b { font-size:14.5px; font-weight:700; }
+  .sec-row small { font-size:12px; color:var(--On-Surface-Low); }
+  .sec-row button { border:0; background:none; color:var(--Primary); font-size:12px; font-weight:600; cursor:pointer; }
+
+  .card { background:#FFF; border:1px solid var(--Border); border-radius:18px; padding:14px 16px; box-shadow:0 3px 12px rgba(28,28,33,.04); }
+  .card-title { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; font-size:14.5px; font-weight:700; }
+
+  .chips { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:2px 0; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip-btn { flex-shrink:0; height:32px; padding:0 13px; border-radius:999px; border:1px solid #E4E4EA; background:#FFF; color:#4A4A55; font-size:12px; font-weight:600; cursor:pointer; }
+  .chip-btn.on { border-color:var(--Primary); background:var(--Primary-Light); color:var(--Primary); }
+
+  /* Category Bars */
+  .cat-row { display:flex; flex-direction:column; gap:5px; padding:8px 0; }
+  .cat-row + .cat-row { border-top:1px solid #F3F3F6; }
+  .cat-head { display:flex; justify-content:space-between; font-size:13px; }
+  .cat-head span { font-weight:600; }
+  .cat-head b { font-weight:700; }
+  .bar-track { height:6px; border-radius:99px; background:#F1F1F4; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:99px; background:var(--Primary); }
+
+  /* Simple List Rows */
+  .tx-row { display:flex; align-items:center; gap:11px; padding:11px 0; }
+  .tx-row + .tx-row { border-top:1px solid #F2F2F5; }
+  .tx-ic { width:36px; height:36px; border-radius:11px; background:var(--Primary-Light); color:var(--Primary); display:grid; place-items:center; flex-shrink:0; }
+  .tx-ic.ok { background:var(--Success-Light); color:var(--Success); }
+  .tx-ic.warn { background:var(--Warn-Light); color:var(--Warn); }
+  .tx-ic svg { width:17px; height:17px; stroke:currentColor; stroke-width:1.9; fill:none; }
+  .tx-info { flex:1; min-width:0; }
+  .tx-info b { display:block; font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tx-info small { display:block; margin-top:2px; font-size:11.5px; color:var(--On-Surface-Low); }
+  .tx-right { text-align:right; flex-shrink:0; }
+  .tx-right strong { display:block; font-size:13.5px; font-weight:700; }
+  .badge { display:inline-block; margin-top:2px; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:700; }
+  .badge.paid { background:var(--Success-Light); color:var(--Success); }
+  .badge.due { background:var(--Warn-Light); color:var(--Warn); }
+  .badge.overdue { background:#FFE4E5; color:var(--Primary-Dark); }
+  .mini-pay { margin-top:3px; padding:4px 10px; border:0; border-radius:999px; background:var(--Primary); color:#FFF; font-size:11px; font-weight:700; cursor:pointer; }
+
+  .switch { width:44px; height:25px; border-radius:999px; background:#D4D4DC; position:relative; cursor:pointer; transition:background .2s; flex-shrink:0; border:0; }
+  .switch::after { content:''; position:absolute; top:3px; left:3px; width:19px; height:19px; border-radius:50%; background:#FFF; box-shadow:0 1px 4px rgba(0,0,0,.2); transition:transform .2s; }
+  .switch.on { background:var(--Primary); }
+  .switch.on::after { transform:translateX(19px); }
+
+  .progress-bar-wrap { display:flex; align-items:center; gap:10px; margin-top:8px; }
+  .progress-bar { flex:1; height:6px; border-radius:99px; background:#EFEFF2; overflow:hidden; }
+  .progress-bar i { display:block; height:100%; border-radius:99px; background:var(--Primary); }
+  .progress-pct { font-size:12px; font-weight:700; }
+
+  .timeline { display:flex; flex-direction:column; margin-top:10px; }
+  .timeline-item { display:flex; gap:11px; min-height:42px; }
+  .timeline-mark { display:flex; flex-direction:column; align-items:center; width:14px; }
+  .timeline-mark i { width:10px; height:10px; border-radius:50%; background:#E2E2E7; border:2px solid #FFF; box-shadow:0 0 0 1.5px #D0D0D8; }
+  .timeline-item.done .timeline-mark i { background:var(--Primary); box-shadow:0 0 0 1.5px var(--Primary); }
+  .timeline-mark b { width:2px; flex:1; min-height:18px; background:#E8E8EC; margin:2px 0; }
+  .timeline-item.done .timeline-mark b { background:#F7B4B7; }
+  .timeline-copy strong { display:block; font-size:13px; font-weight:600; }
+  .timeline-copy small { display:block; margin-top:1px; color:var(--On-Surface-Low); font-size:11.5px; }
+
+  .goal-top { display:flex; align-items:center; justify-content:space-between; }
+  .goal-top b { font-size:14px; font-weight:700; }
+  .goal-top span { font-size:12px; font-weight:700; color:var(--Primary); }
+  .goal-sub { margin-top:5px; font-size:12px; color:var(--On-Surface-Low); display:flex; justify-content:space-between; }
+
+  .alert-row { display:flex; align-items:flex-start; gap:11px; padding:12px 14px; background:#FFF; border:1px solid var(--Border); border-radius:16px; }
+  .alert-row.unread { border-color:#F7C6CA; background:#FFFBFB; }
+  .alert-dot { width:8px; height:8px; border-radius:50%; background:var(--Primary); margin-top:6px; flex-shrink:0; }
+
+  /* Bottom Sheet */
+  .scrim { position:absolute; inset:0; background:rgba(0,0,0,.42); opacity:0; pointer-events:none; transition:opacity .2s; z-index:30; }
+  .scrim.show { opacity:1; pointer-events:auto; }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:#FFF; border-radius:24px 24px 0 0; padding:12px 18px 22px; transform:translateY(100%); transition:transform .25s ease; z-index:31; max-height:82%; overflow-y:auto; }
+  .sheet.show { transform:translateY(0); }
+  .sheet-grip { width:40px; height:4px; border-radius:2px; background:#D8D8DE; margin:0 auto 12px; }
+  .sheet-title { font-size:17px; font-weight:700; margin-bottom:10px; }
+  .field { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
+  .field label { font-size:12.5px; font-weight:600; }
+  .field input, .field select { height:48px; padding:0 14px; border:1px solid var(--Field-Border); border-radius:12px; background:var(--Field); font-size:14.5px; font-weight:600; outline:none; }
+  .field input:focus, .field select:focus { background:#FFF; border-color:var(--Primary); }
+  .ghost-btn { width:100%; height:44px; margin-top:6px; border:0; background:none; color:var(--On-Surface-Low); font-size:14px; font-weight:600; cursor:pointer; }
+
+  .toast { position:absolute; z-index:50; left:50%; bottom:84px; padding:10px 16px; border-radius:11px; background:#29292E; color:#FFF; font-size:12px; transform:translate(-50%,12px); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; white-space:nowrap; }
+  .toast.show { opacity:1; transform:translate(-50%,0); }
+
+  /* Mandates, goal detail, reminder filters */
+  .sched-meta { display:flex; align-items:center; gap:6px; margin-top:5px; flex-wrap:wrap; }
+  .sched-meta .badge { margin-top:0; }
+  .mini-link { border:0; background:none; padding:0; color:var(--Primary); font-size:11.5px; font-weight:600; cursor:pointer; }
+  .mandate-pill { display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:999px; background:var(--Field); color:var(--On-Surface-Low); font-size:10px; font-weight:700; }
+  .mandate-pill svg { width:11px; height:11px; stroke:currentColor; stroke-width:2; fill:none; }
+  .badge.fail { background:#FFE4E5; color:var(--Primary-Dark); }
+  .goal-card { display:block; width:100%; text-align:left; border:1px solid var(--Border); background:#FFF; border-radius:18px; padding:14px 16px; box-shadow:0 3px 12px rgba(28,28,33,.04); cursor:pointer; }
+  .goal-card:active { transform:scale(.995); }
+  .chips-wrap { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:2px 0; }
+  .chips-wrap::-webkit-scrollbar { display:none; }
+  .alert-cat { display:inline-block; margin-right:6px; padding:1px 6px; border-radius:5px; background:var(--Field); color:var(--On-Surface-Low); font-size:9.5px; font-weight:700; letter-spacing:.2px; text-transform:uppercase; }
+  .pref-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; }
+  .pref-row + .pref-row { border-top:1px solid #F2F2F5; }
+  .pref-row b { display:block; font-size:13px; font-weight:600; }
+  .pref-row small { display:block; margin-top:1px; font-size:11.5px; color:var(--On-Surface-Low); }
+  .pin-input { width:100%; height:52px; padding:0 16px; border:1px solid var(--Field-Border); border-radius:14px; background:var(--Field); font-size:20px; font-weight:700; letter-spacing:10px; text-align:center; outline:none; }
+  .pin-input:focus { background:#FFF; border-color:var(--Primary); box-shadow:0 0 0 3px rgba(254,53,61,.09); }
+  .sheet-note { margin-top:8px; font-size:11.5px; line-height:1.5; color:var(--On-Surface-Low); }
+  .notice { display:flex; align-items:flex-start; gap:10px; padding:12px 14px; border:1px solid #F2D8D9; border-radius:14px; background:#FFF9F9; color:#5C4546; font-size:12px; line-height:1.5; }
+  .notice svg { width:18px; height:18px; min-width:18px; flex-shrink:0; stroke:var(--Primary); stroke-width:1.9; fill:none; margin-top:1px; }
+  .alert-row .tx-info b { white-space:normal; }
+</style>
+<link rel="stylesheet" href="styles/device.css">
+</head>
+<body>
+<div class="phone-frame">
+  <div class="app-content">
+    <div class="top-header">
+      <div class="status-bar">
+        <span class="time">10:00</span>
+        <div class="status-icons">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9z" fill="#FFF"/><path d="M5 13l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z" fill="#FFF"/><path d="M9 17l2 2c1.1-1.1 2.9-1.1 4 0l2-2c-2.21-2.21-5.79-2.21-8 0z" fill="#FFF"/></svg>
+          <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="4" height="12" rx="1" fill="#FFF"/><rect x="8" y="4" width="4" height="14" rx="1" fill="#FFF"/><rect x="14" y="2" width="4" height="16" rx="1" fill="#FFF"/><rect x="20" y="0" width="4" height="18" rx="1" fill="#FFF" opacity=".3"/></svg>
+          <svg viewBox="0 0 28 14" fill="none"><rect x="0" y="1" width="22" height="12" rx="2.5" stroke="#FFF" stroke-width="1.5"/><rect x="2" y="3" width="16" height="8" rx="1" fill="#FFF"/><rect x="24" y="4" width="2" height="6" rx="1" fill="#FFF"/></svg>
+        </div>
+      </div>
+      <div class="header-nav">
+        <button class="icon-btn" onclick="goBack()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <span class="header-title" id="headerTitle">Expense Tracker</span>
+        <div class="hdr-actions">
+          <button class="icon-btn" onclick="location.href='Income Protection.html?flow=approved&amp;screen=support'" aria-label="Customer support" title="Customer support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.9 4.9 4.2 4.2m5.8 5.8 4.2 4.2m0-14.2-4.2 4.2m-5.8 5.8-4.2 4.2"/></svg></button>
+          <button class="icon-btn" onclick="setView('reminders')" aria-label="Reminders"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating White Summary Card (Bill / Tax Payment pattern) -->
+    <div class="summary-banner" id="summaryBanner"></div>
+
+    <main class="scroll" id="screen"></main>
+    <div class="bottom-area" id="bottomArea"></div>
+    <div class="home-indicator"></div>
+  </div>
+
+  <div class="scrim" id="scrim" onclick="closeSheet()"></div>
+  <div class="sheet" id="modalSheet" role="dialog" aria-label="Action sheet"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const fmt = n => parseFloat(n || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const urlView = new URLSearchParams(location.search).get('view');
+
+  const state = {
+    view: ['expense', 'bills', 'recurring', 'goals', 'reminders'].includes(urlView) ? urlView : 'expense',
+    billFilter: 'all',
+    expenseFilter: 'all',
+    reminderFilter: 'all',
+    openGoal: null,
+    claim: {
+      ref: 'IP-CLM-408219',
+      status: 'Under review',
+      progress: 60,
+      benefit: 4200,
+      rfi: 'Discharge summary requested by the insurer · due 06 Dec',
+      payout: null
+    },
+    expenses: [
+      { id: 1, title: 'Amhara Bureau of Revenue', cat: 'Bills & Tax', date: '03 Dec 2026', amount: 1159.09, status: 'overdue', href: 'Bill Payment_Amhara Revenue Bureau.html' },
+      { id: 2, title: 'Income Protection Premium', cat: 'Protection', date: '15 Dec 2026', amount: 150.00, status: 'due', href: 'Income Protection.html?flow=approved&screen=payAuth' },
+      { id: 3, title: 'EEU Electric Bill', cat: 'Utilities', date: '28 Nov 2026', amount: 420.00, status: 'paid' },
+      { id: 4, title: 'Addis Water Utility', cat: 'Utilities', date: '22 Nov 2026', amount: 185.00, status: 'paid' },
+      { id: 5, title: 'Emergency Fund Auto-Save', cat: 'Savings', date: '01 Dec 2026', amount: 500.00, status: 'paid' }
+    ],
+    schedules: [
+      { id: 's1', title: 'Income Protection Premium', freq: 'Monthly · 15th', amount: 150.00, on: true, mandate: 'MP-MAN-4471', nextRun: '15 Dec 2026', lastRun: '15 Nov 2026', lastStatus: 'Paid', linkedPolicy: 'IP-2026-8410' },
+      { id: 's2', title: 'EEU Postpaid Electric', freq: 'Monthly · 20th', amount: 420.00, on: true, mandate: 'MP-MAN-2208', nextRun: '20 Dec 2026', lastRun: '20 Nov 2026', lastStatus: 'Paid' },
+      { id: 's3', title: 'Emergency Fund Auto-Save', freq: 'Monthly · 1st', amount: 500.00, on: true, mandate: 'MP-MAN-3011', nextRun: '01 Jan 2027', lastRun: '01 Dec 2026', lastStatus: 'Paid' },
+      { id: 's4', title: 'Addis Water Utility', freq: 'Monthly · 22nd', amount: 185.00, on: true, mandate: null, nextRun: '22 Dec 2026', lastRun: '22 Nov 2026', lastStatus: 'Failed', failReason: 'Insufficient M-PESA balance' }
+    ],
+    goals: [
+      { id: 'g1', title: 'Emergency Savings', current: 4500, target: 10000, tag: 'Savings', product: 'M-PESA Target Saving', withdraw: 'Anytime · no fee', milestones: ['25% reached · Aug 2026', 'Saved 3 months in a row · Nov 2026'] },
+      { id: 'g2', title: 'Vehicle Maintenance', current: 1800, target: 3000, tag: 'Savings', product: 'M-PESA Individual Saving', withdraw: 'Next-day withdrawal', milestones: ['Goal created · Sep 2026'] }
+    ],
+    reminders: [
+      { id: 'r1', cat: 'Bills', title: 'Tax bill overdue', body: 'Amhara Bureau of Revenue · 1,159.09 ETB due 03 Dec.', time: 'Today', unread: true, action: 'Pay', href: 'Bill Payment_Amhara Revenue Bureau.html' },
+      { id: 'r2', cat: 'Payments', title: 'Premium debits on 15 Dec', body: 'Income Protection 150.00 ETB will be collected by your authorised mandate.', time: 'In 11 days', unread: true, action: 'View', href: 'Income Protection.html?flow=approved&screen=manageCover' },
+      { id: 'r3', cat: 'Claims', title: 'Claim update · action needed', body: 'Claim IP-CLM-408219 is under review. The insurer requested your discharge summary.', time: 'Yesterday', unread: true, action: 'Track', href: 'Income Protection.html?flow=approved&screen=claimDetail' },
+      { id: 'r4', cat: 'Cover', title: 'Cover remains active', body: 'Your Income Protection policy IP-2026-8410 renewed on 12 Nov 2026.', time: '22 Nov', unread: false, action: 'Open', href: 'Income Protection.html?flow=approved&screen=manageCover' },
+      { id: 'r5', cat: 'Rewards', title: 'Consistency reward on track', body: '4 of 6 on-time contributions. Two more unlock 100 voice minutes.', time: '20 Nov', unread: false, action: 'View', href: 'Income Protection.html?flow=approved&screen=rewards' },
+      { id: 'r6', cat: 'Payments', title: 'Payment confirmed', body: 'EEU Electric Bill (420.00 ETB) paid from M-PESA.', time: '28 Nov', unread: false }
+    ]
+  };
+
+  const IC = {
+    wallet: '<svg viewBox="0 0 24 24"><path d="M4 6.5h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h13"/><path d="M17 13h4"/></svg>',
+    bill: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>',
+    repeat: '<svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+    target: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>',
+    bell: '<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>',
+    plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>',
+    shield: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+    users: '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>'
+  };
+
+  let toastTimer;
+  function toast(m) {
+    $('toast').textContent = m;
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2200);
+  }
+
+  function setView(v) { state.view = v; render(); $('screen').scrollTop = 0; }
+  function goBack() {
+    if (state.view !== 'expense' && !urlView) { setView('expense'); return; }
+    location.href = 'More Services.html';
+  }
+
+  function quickNav() {
+    return '<div class="quick-grid">' +
+      '<button type="button" class="q-tile ' + (state.view === 'expense' ? 'on' : '') + '" onclick="setView(\'expense\')"><i>' + IC.wallet + '</i><span>Expenses</span></button>' +
+      '<button type="button" class="q-tile ' + (state.view === 'bills' ? 'on' : '') + '" onclick="setView(\'bills\')"><i>' + IC.bill + '</i><span>Bills</span></button>' +
+      '<button type="button" class="q-tile ' + (state.view === 'recurring' ? 'on' : '') + '" onclick="setView(\'recurring\')"><i>' + IC.repeat + '</i><span>Auto-Pay</span></button>' +
+      '<button type="button" class="q-tile ' + (state.view === 'goals' ? 'on' : '') + '" onclick="setView(\'goals\')"><i>' + IC.target + '</i><span>Goals</span></button>' +
+    '</div>';
+  }
+
+  function renderSummaryBanner() {
+    const paidTotal = state.expenses.filter(e => e.status === 'paid').reduce((s, e) => s + e.amount, 0);
+    const dueList = state.expenses.filter(e => e.status !== 'paid');
+    const dueTotal = dueList.reduce((s, e) => s + e.amount, 0);
+    const activeAuto = state.schedules.filter(s => s.on);
+    const autoTotal = activeAuto.reduce((s, x) => s + x.amount, 0);
+    const unread = state.reminders.filter(r => r.unread).length;
+
+    const map = {
+      expense: { ic: IC.wallet, lbl: 'Monthly Commitments', val: fmt(paidTotal + dueTotal) + ' ETB', pill: fmt(paidTotal) + ' paid', ok: true },
+      bills: { ic: IC.bill, lbl: 'Outstanding Bills', val: fmt(dueTotal) + ' ETB', pill: dueList.length + ' due', ok: false },
+      recurring: { ic: IC.repeat, lbl: 'Scheduled Auto-Pay', val: fmt(autoTotal) + ' ETB', pill: activeAuto.length + ' active', ok: true },
+      goals: { ic: IC.target, lbl: 'Claim IP-CLM-408219', val: '60% In Progress', pill: '2 goals', ok: false },
+      reminders: { ic: IC.bell, lbl: 'Notifications', val: state.reminders.length + ' Alerts', pill: unread ? unread + ' unread' : 'All read', ok: unread === 0 }
+    }[state.view];
+
+    $('summaryBanner').innerHTML =
+      '<span class="sb-ic">' + map.ic + '</span>' +
+      '<span class="sb-copy"><small>' + map.lbl + '</small><strong>' + map.val + '</strong></span>' +
+      '<span class="sb-pill ' + (map.ok ? 'ok' : '') + '">' + map.pill + '</span>';
+  }
+
+  function renderTxRow(item) {
+    const icCls = item.status === 'paid' ? 'ok' : (item.status === 'overdue' ? '' : 'warn');
+    const bCls = item.status === 'paid' ? 'paid' : (item.status === 'overdue' ? 'overdue' : 'due');
+    const bTxt = item.status === 'paid' ? 'Paid' : (item.status === 'overdue' ? 'Overdue' : 'Upcoming');
+    return '<div class="tx-row">' +
+      '<span class="tx-ic ' + icCls + '">' + (item.status === 'paid' ? IC.check : IC.bill) + '</span>' +
+      '<span class="tx-info"><b>' + item.title + '</b><small>' + item.cat + ' · ' + item.date + '</small></span>' +
+      '<span class="tx-right"><strong>' + fmt(item.amount) + '</strong>' +
+        (item.status !== 'paid' && item.href
+          ? '<button type="button" class="mini-pay" onclick="location.href=\'' + item.href + '\'">Pay</button>'
+          : '<span class="badge ' + bCls + '">' + bTxt + '</span>') +
+      '</span>' +
+    '</div>';
+  }
+
+  function expenseScreen() {
+    const totalAll = state.expenses.reduce((s, e) => s + e.amount, 0);
+    const list = state.expenseFilter === 'all' ? state.expenses : state.expenses.filter(e => e.status === state.expenseFilter);
+    const cats = ['Bills & Tax', 'Utilities', 'Savings', 'Protection'].map(c => {
+      const sum = state.expenses.filter(e => e.cat === c).reduce((s, e) => s + e.amount, 0);
+      return { name: c, sum, pct: totalAll ? Math.round((sum / totalAll) * 100) : 0 };
+    }).filter(x => x.sum > 0);
+
+    return quickNav() +
+      '<div class="card"><div class="card-title"><span>By category</span><small style="font-size:11.5px;color:var(--On-Surface-Low);font-weight:500">This month</small></div>' +
+        cats.map(c => '<div class="cat-row"><div class="cat-head"><span>' + c.name + '</span><b>' + fmt(c.sum) + ' ETB</b></div><div class="bar-track"><div class="bar-fill" style="width:' + c.pct + '%"></div></div></div>').join('') +
+      '</div>' +
+      '<div class="sec-row"><b>Commitments</b><small>' + list.length + ' items</small></div>' +
+      '<div class="chips">' +
+        ['all', 'overdue', 'due', 'paid'].map(f => '<button type="button" class="chip-btn ' + (state.expenseFilter === f ? 'on' : '') + '" onclick="state.expenseFilter=\'' + f + '\';render()">' + ({ all: 'All', overdue: 'Overdue', due: 'Upcoming', paid: 'Paid' }[f]) + '</button>').join('') +
+      '</div>' +
+      '<div class="card">' + list.map(renderTxRow).join('') + '</div>';
+  }
+
+  function billsScreen() {
+    const overdue = state.expenses.filter(e => e.status === 'overdue');
+    const upcoming = state.expenses.filter(e => e.status === 'due');
+    const paid = state.expenses.filter(e => e.status === 'paid');
+    const shown = state.billFilter === 'overdue' ? overdue : state.billFilter === 'due' ? upcoming : state.billFilter === 'paid' ? paid : state.expenses;
+
+    return quickNav() +
+      '<div class="chips">' +
+        [['all', 'All'], ['overdue', 'Overdue (' + overdue.length + ')'], ['due', 'Upcoming (' + upcoming.length + ')'], ['paid', 'Paid (' + paid.length + ')']].map(([k, l]) =>
+          '<button type="button" class="chip-btn ' + (state.billFilter === k ? 'on' : '') + '" onclick="state.billFilter=\'' + k + '\';render()">' + l + '</button>'
+        ).join('') +
+      '</div>' +
+      '<div class="card">' + (shown.length ? shown.map(renderTxRow).join('') : '<p style="font-size:13px;color:var(--On-Surface-Low);text-align:center;padding:12px 0">No bills in this view.</p>') + '</div>';
+  }
+
+  function recurringScreen() {
+    const active = state.schedules.filter(s => s.on).length;
+    const needsAuth = state.schedules.filter(s => !s.mandate).length;
+    return quickNav() +
+      '<div class="sec-row"><b>Your Schedules</b><small>' + active + ' active · mandates on file</small></div>' +
+      '<div class="card">' + state.schedules.map((s, idx) =>
+        '<div class="tx-row" style="align-items:flex-start">' +
+          '<span class="tx-ic ' + (s.lastStatus === 'Failed' ? 'warn' : '') + '">' + IC.repeat + '</span>' +
+          '<span class="tx-info" style="white-space:normal"><b>' + s.title + '</b><small>' + s.freq + ' · ' + fmt(s.amount) + ' ETB</small>' +
+            '<span class="sched-meta">' +
+              (s.mandate
+                ? '<span class="mandate-pill">' + IC.shield + 'Mandate ' + s.mandate + '</span>'
+                : '<span class="badge due">Not authorised</span>') +
+              (s.lastStatus === 'Failed'
+                ? '<span class="badge fail">Last debit failed</span><button type="button" class="mini-link" onclick="openPinSheet(\'retry\',' + idx + ')">Retry</button>'
+                : '<span class="badge paid">' + (s.lastStatus || 'Paid') + ' · ' + (s.lastRun || '—') + '</span>') +
+            '</span>' +
+            (s.lastStatus === 'Failed' ? '<small style="margin-top:3px;color:var(--Primary-Dark)">' + (s.failReason || 'Debit failed') + '</small>' : '') +
+          '</span>' +
+          '<button type="button" class="switch ' + (s.on ? 'on' : '') + '" aria-label="Toggle ' + s.title + '" onclick="toggleSchedule(' + idx + ')"></button>' +
+        '</div>'
+      ).join('') + '</div>' +
+      (needsAuth
+        ? '<div class="notice" style="border-color:#F1E0B9;background:#FFFAEF;color:#75520D">' + IC.lock + '<span>One schedule needs a mandate. Authorise it with your M-PESA PIN so debits can run automatically.</span></div>'
+        : '') +
+      '<div class="card" style="padding:13px 16px"><b style="font-size:13px">How mandates work</b><p style="margin-top:4px;font-size:12px;line-height:1.5;color:var(--On-Surface-Low)">A mandate authorises M-PESA to collect the amount you set on the schedule. You can pause it any time — no further debits run while it is paused. Your Income Protection premium uses the same mandate.</p></div>';
+  }
+
+  function toggleSchedule(idx) {
+    state.schedules[idx].on = !state.schedules[idx].on;
+    toast(state.schedules[idx].title + (state.schedules[idx].on ? ' enabled' : ' paused'));
+    render();
+  }
+
+  /* Goal detail with the required separate-savings-product disclosure (FR-16) */
+  function openGoalDetail(idx) {
+    const g = state.goals[idx];
+    if (!g) return;
+    const pct = Math.min(100, Math.round((g.current / g.target) * 100));
+    $('modalSheet').innerHTML = '<div class="sheet-grip"></div><div class="sheet-title">' + g.title + '</div>' +
+      '<div class="progress-bar-wrap" style="margin-top:0"><div class="progress-bar"><i style="width:' + pct + '%"></i></div><span class="progress-pct">' + pct + '%</span></div>' +
+      '<div class="goal-sub"><span>' + fmt(g.current) + ' / ' + fmt(g.target) + ' ETB</span><span>' + g.tag + '</span></div>' +
+      '<div class="field"><label>Add money (ETB)</label><input id="gAdd" type="number" inputmode="decimal" placeholder="e.g. 500"></div>' +
+      '<label class="term-row" style="margin-top:10px;font-size:12px"><input type="checkbox" id="gConsent"><span>I understand this money is held in <b>' + (g.product || 'M-PESA Savings') + '</b> — a separate approved savings product with its own terms, withdrawal rules and fees.</span></label>' +
+      '<div class="sheet-note">Withdrawals: ' + (g.withdraw || 'per product terms') + '. Goal progress is a tracker only; funds are not held by the insurance policy.</div>' +
+      '<button type="button" class="primary-btn" style="margin-top:14px" onclick="contributeGoal(' + idx + ')">Add to goal</button>' +
+      (g.milestones && g.milestones.length ? '<div class="sheet-note" style="margin-top:12px"><b style="color:var(--On-Surface)">Milestones</b><br>' + g.milestones.join('<br>') + '</div>' : '') +
+      '<button type="button" class="ghost-btn" onclick="closeSheet()">Close</button>';
+    $('scrim').classList.add('show');
+    $('modalSheet').classList.add('show');
+  }
+
+  function contributeGoal(idx) {
+    const g = state.goals[idx];
+    const amount = parseFloat(($('gAdd') || {}).value);
+    const consent = $('gConsent') && $('gConsent').checked;
+    if (!(amount > 0)) return toast('Enter an amount to add.');
+    if (!consent) return toast('Confirm the savings product terms to continue.');
+    g.current = Math.min(g.target, g.current + amount);
+    g.milestones = g.milestones || [];
+    if (g.current >= g.target && g.milestones.indexOf('Goal reached · today') === -1) g.milestones.push('Goal reached · today');
+    closeSheet();
+    toast(fmt(amount) + ' ETB added to ' + g.title);
+    render();
+  }
+
+
+  function goalsScreen() {
+    const c = state.claim;
+    return quickNav() +
+      '<div class="sec-row"><b>Claim Progress</b><button type="button" onclick="location.href=\'Income Protection.html?flow=approved&amp;screen=claimDetail\'">Open claim</button></div>' +
+      '<div class="card">' +
+        '<div class="tx-row" style="padding-top:0">' +
+          '<span class="tx-ic ' + (c.status === 'Paid' ? 'ok' : 'warn') + '">' + IC.bill + '</span>' +
+          '<span class="tx-info"><b>' + c.ref + '</b><small>' + c.status + ' · benefit ' + fmt(c.benefit) + ' ETB</small></span>' +
+        '</div>' +
+        '<div class="progress-bar-wrap" style="margin-top:4px"><div class="progress-bar"><i style="width:' + c.progress + '%"></i></div><span class="progress-pct">' + c.progress + '%</span></div>' +
+        '<div class="timeline">' +
+          '<div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Submitted</strong><small>01 Dec 2026</small></div></div>' +
+          '<div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Insurer review</strong><small>Documents verified</small></div></div>' +
+          '<div class="timeline-item ' + (c.status === 'Paid' ? 'done' : '') + '"><div class="timeline-mark"><i></i></div><div class="timeline-copy"><strong>' + (c.status === 'Paid' ? 'Wallet payout sent' : 'Decision &amp; payout') + '</strong><small>' + (c.status === 'Paid' ? 'Paid to M-PESA wallet' : 'Pending') + '</small></div></div>' +
+        '</div>' +
+        '<div class="notice" style="margin-top:2px">' + IC.bell + '<span>' + c.rfi + '</span></div>' +
+        '<div class="row" style="gap:8px;margin-top:10px">' +
+          '<button type="button" class="mini-pay" style="flex:1;height:38px;border-radius:10px;font-size:12px" onclick="location.href=\'Income Protection.html?flow=approved&amp;screen=claimDetail\'">View claim detail</button>' +
+          '<button type="button" class="chip-btn" style="flex:1;height:38px;border-radius:10px" onclick="location.href=\'Income Protection.html?flow=approved&amp;screen=support\'">Get help</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sec-row"><b>My Goals</b><button type="button" onclick="location.href=\'Savings.html\'">Open Savings</button></div>' +
+      state.goals.map((g, idx) => {
+        const pct = Math.min(100, Math.round((g.current / g.target) * 100));
+        return '<button type="button" class="goal-card" onclick="openGoalDetail(' + idx + ')">' +
+          '<div class="goal-top"><b>' + g.title + '</b><span>' + pct + '%</span></div>' +
+          '<div class="progress-bar-wrap"><div class="progress-bar"><i style="width:' + pct + '%"></i></div></div>' +
+          '<div class="goal-sub"><span>' + fmt(g.current) + ' / ' + fmt(g.target) + ' ETB</span><span>' + (g.product || g.tag) + '</span></div>' +
+        '</button>';
+      }).join('');
+  }
+
+  function remindersScreen() {
+    const cats = ['all', 'Payments', 'Claims', 'Cover', 'Rewards', 'Bills'];
+    const list = state.reminders.filter(r => state.reminderFilter === 'all' || r.cat === state.reminderFilter);
+    const unread = state.reminders.filter(r => r.unread).length;
+    return quickNav() +
+      '<div class="sec-row"><b>Recent Alerts</b>' + (unread ? '<button type="button" onclick="markAllRead()">Mark all read</button>' : '<small>All caught up</small>') + '</div>' +
+      '<div class="chips-wrap">' + cats.map(c => {
+        const label = c === 'all' ? 'All' : c;
+        const n = c === 'all' ? state.reminders.length : state.reminders.filter(r => r.cat === c).length;
+        return '<button type="button" class="chip-btn ' + (state.reminderFilter === c ? 'on' : '') + '" onclick="state.reminderFilter=\'' + c + '\';render()">' + label + ' (' + n + ')</button>';
+      }).join('') + '</div>' +
+      (list.length ? list.map(r =>
+        '<div class="alert-row ' + (r.unread ? 'unread' : '') + '">' +
+          (r.unread ? '<span class="alert-dot"></span>' : '<span class="tx-ic ok" style="width:28px;height:28px;border-radius:9px">' + IC.check + '</span>') +
+          '<div class="tx-info" style="white-space:normal"><b><span class="alert-cat">' + r.cat + '</span>' + r.title + '</b><small style="white-space:normal;line-height:1.4">' + r.body + '</small><small style="margin-top:3px">App · ' + r.time + '</small></div>' +
+          (r.href ? '<button type="button" class="mini-pay" onclick="location.href=\'' + r.href + '\'">' + r.action + '</button>' : '') +
+        '</div>'
+      ).join('') : '<div class="card"><p style="font-size:13px;color:var(--On-Surface-Low);text-align:center;padding:10px 0">No alerts in this category.</p></div>') +
+      '<div class="card" style="padding:6px 16px 10px"><div class="pref-row"><div><b>Premium reminders</b><small>SMS + App · 3 days before debit</small></div><button type="button" class="switch on" aria-label="Premium reminders" onclick="this.classList.toggle(\'on\');toast(\'Alert preference updated\')"></button></div>' +
+        '<div class="pref-row"><div><b>Claim updates</b><small>SMS + App · every status change</small></div><button type="button" class="switch on" aria-label="Claim updates" onclick="this.classList.toggle(\'on\');toast(\'Alert preference updated\')"></button></div>' +
+        '<div class="pref-row"><div><b>Rewards &amp; offers</b><small>App only · no SMS</small></div><button type="button" class="switch on" aria-label="Reward alerts" onclick="this.classList.toggle(\'on\');toast(\'Alert preference updated\')"></button></div></div>' +
+      '<button type="button" class="tx-row" style="width:100%;border:1px solid var(--Border);background:#FFF;border-radius:16px;padding:12px 14px" onclick="location.href=\'Income Protection.html?flow=approved&amp;screen=support\'">' +
+        '<span class="tx-ic">' + IC.users + '</span><span class="tx-info"><b>Customer support</b><small>Create a case · track owner and SLA</small></span><span style="color:var(--Primary);font-size:20px;font-weight:600">›</span></button>';
+  }
+
+  function markAllRead() {
+    state.reminders.forEach(r => r.unread = false);
+    toast('All reminders marked as read');
+    render();
+  }
+
+  function openAddSheet(type) {
+    if (type === 'recurring') {
+      $('modalSheet').innerHTML = '<div class="sheet-grip"></div><div class="sheet-title">New Recurring Payment</div>' +
+        '<div class="field"><label>Commitment name</label><input id="sTitle" placeholder="e.g. Water Bill"></div>' +
+        '<div class="field"><label>Amount (ETB)</label><input id="sAmt" type="number" inputmode="decimal" placeholder="0.00"></div>' +
+        '<div class="field"><label>Frequency</label><select id="sFreq"><option>Monthly · 1st</option><option>Monthly · 15th</option><option>Weekly · Monday</option></select></div>' +
+        '<button type="button" class="primary-btn" style="margin-top:16px" onclick="saveRecurring()">Continue to authorise</button>' +
+        '<button type="button" class="ghost-btn" onclick="closeSheet()">Cancel</button>';
+    } else if (type === 'goal') {
+      $('modalSheet').innerHTML = '<div class="sheet-grip"></div><div class="sheet-title">New Financial Goal</div>' +
+        '<div class="field"><label>Goal name</label><input id="gTitle" placeholder="e.g. School Fees"></div>' +
+        '<div class="field"><label>Target amount (ETB)</label><input id="gTarget" type="number" inputmode="decimal" placeholder="5000"></div>' +
+        '<button type="button" class="primary-btn" style="margin-top:16px" onclick="saveGoal()">Create Goal</button>' +
+        '<button type="button" class="ghost-btn" onclick="closeSheet()">Cancel</button>';
+    } else {
+      $('modalSheet').innerHTML = '<div class="sheet-grip"></div><div class="sheet-title">Log Expense or Bill</div>' +
+        '<div class="field"><label>Title</label><input id="eTitle" placeholder="e.g. Shop Supplies"></div>' +
+        '<div class="field"><label>Category</label><select id="eCat"><option>Bills &amp; Tax</option><option>Utilities</option><option>Protection</option><option>Savings</option></select></div>' +
+        '<div class="field"><label>Amount (ETB)</label><input id="eAmt" type="number" inputmode="decimal" placeholder="0.00"></div>' +
+        '<button type="button" class="primary-btn" style="margin-top:16px" onclick="saveExpense()">Add Expense</button>' +
+        '<button type="button" class="ghost-btn" onclick="closeSheet()">Cancel</button>';
+    }
+    $('scrim').classList.add('show');
+    $('modalSheet').classList.add('show');
+  }
+
+  function closeSheet() {
+    $('scrim').classList.remove('show');
+    $('modalSheet').classList.remove('show');
+  }
+
+  function saveExpense() {
+    const t = $('eTitle').value.trim(), c = $('eCat').value, a = parseFloat($('eAmt').value);
+    if (!t || !(a > 0)) return toast('Enter a title and valid amount.');
+    state.expenses.unshift({ id: Date.now(), title: t, cat: c, date: 'Today', amount: a, status: 'paid' });
+    closeSheet();
+    toast('Expense added');
+    render();
+  }
+
+  function saveRecurring() {
+    const t = $('sTitle').value.trim(), f = $('sFreq').value, a = parseFloat($('sAmt').value);
+    if (!t || !(a > 0)) return toast('Enter a name and valid amount.');
+    state.pendingSchedule = { id: 's' + Date.now(), title: t, freq: f, amount: a, on: true };
+    openPinSheet('new');
+  }
+
+  /* M-PESA PIN authorisation for a recurring mandate */
+  function openPinSheet(kind, idx) {
+    const pending = state.pendingSchedule || {};
+    const sched = kind === 'retry' ? state.schedules[idx] : pending;
+    const isRetry = kind === 'retry';
+    $('modalSheet').innerHTML = '<div class="sheet-grip"></div><div class="sheet-title">' + (isRetry ? 'Retry debit' : 'Authorise mandate') + '</div>' +
+      '<div class="card" style="padding:12px 14px;background:var(--Field);border-color:var(--Field-Border)">' +
+        '<div class="tx-row" style="padding:0"><span class="tx-ic">' + IC.repeat + '</span><span class="tx-info"><b>' + (sched.title || 'New schedule') + '</b><small>' + (sched.freq || '') + ' · ' + fmt(sched.amount) + ' ETB</small></span></div>' +
+      '</div>' +
+      '<div class="field"><label for="mpesaPin">M-PESA PIN</label><input class="pin-input" id="mpesaPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>' +
+      '<div class="sheet-note">By entering your PIN you authorise M-PESA to collect ' + fmt(sched.amount) + ' ETB on the schedule you set. You can pause or cancel the mandate any time. Debits are processed by M-PESA, not by the insurer.</div>' +
+      '<button type="button" class="primary-btn" style="margin-top:14px" onclick="confirmPin(\'' + kind + '\',' + (idx === undefined ? 'undefined' : idx) + ')">' + (isRetry ? 'Authorise &amp; retry' : 'Authorise mandate') + '</button>' +
+      '<button type="button" class="ghost-btn" onclick="closeSheet()">Cancel</button>';
+    $('scrim').classList.add('show');
+    $('modalSheet').classList.add('show');
+    setTimeout(() => { const p = $('mpesaPin'); if (p) p.focus(); }, 120);
+  }
+
+  function confirmPin(kind, idx) {
+    const pin = ($('mpesaPin') || {}).value || '';
+    if (!/^\d{4}$/.test(pin)) return toast('Enter your 4-digit M-PESA PIN.');
+    if (kind === 'new') {
+      const s = state.pendingSchedule;
+      if (!s) return;
+      s.mandate = 'MP-MAN-' + String(4000 + Math.floor(Math.random() * 899));
+      s.lastRun = '—';
+      s.lastStatus = 'Scheduled';
+      s.nextRun = s.freq.indexOf('15th') > -1 ? '15 Dec 2026' : (s.freq.indexOf('1st') > -1 ? '01 Jan 2027' : '08 Dec 2026');
+      state.schedules.push(s);
+      state.pendingSchedule = null;
+      closeSheet();
+      toast('Mandate authorised · ' + s.title + ' scheduled');
+    } else {
+      const s = state.schedules[idx];
+      s.lastStatus = 'Paid';
+      s.lastRun = '04 Dec 2026';
+      s.failReason = '';
+      s.mandate = s.mandate || 'MP-MAN-' + String(4000 + Math.floor(Math.random() * 899));
+      closeSheet();
+      toast('Debit retried · ' + fmt(s.amount) + ' ETB collected');
+    }
+    render();
+  }
+
+  function saveGoal() {
+    const t = $('gTitle').value.trim(), target = parseFloat($('gTarget').value);
+    if (!t || !(target > 0)) return toast('Enter a goal name and target.');
+    state.goals.push({ id: 'g' + Date.now(), title: t, current: 0, target, tag: 'Savings' });
+    closeSheet();
+    toast('Goal created');
+    render();
+  }
+
+  function render() {
+    const titles = {
+      expense: 'Expense Tracker',
+      bills: 'Bill & Due Tracker',
+      recurring: 'Recurring Payments',
+      goals: 'Claim & Goal Tracker',
+      reminders: 'Reminders & Alerts'
+    };
+    $('headerTitle').textContent = titles[state.view] || 'Expense Tracker';
+    renderSummaryBanner();
+
+    $('screen').innerHTML = ({
+      expense: expenseScreen,
+      bills: billsScreen,
+      recurring: recurringScreen,
+      goals: goalsScreen,
+      reminders: remindersScreen
+    }[state.view] || expenseScreen)();
+
+    const ctas = {
+      expense: ['Log Expense', 'openAddSheet(\'expense\')'],
+      bills: ['Pay a Bill', 'location.href=\'Bill Payment_Select Biller.html\''],
+      recurring: ['New Recurring Payment', 'openAddSheet(\'recurring\')'],
+      goals: ['New Goal', 'openAddSheet(\'goal\')']
+    };
+    if (ctas[state.view]) {
+      $('bottomArea').style.display = '';
+      $('bottomArea').innerHTML = '<button type="button" class="primary-btn" onclick="' + ctas[state.view][1] + '">' + IC.plus + ctas[state.view][0] + '</button>';
+    } else {
+      $('bottomArea').style.display = 'none';
+      $('bottomArea').innerHTML = '';
+    }
+  }
+
+  render();
+</script>
+<script src="figma-export.js"></script>
+<script src="test-scenarios-data.js"></script>
+<script src="test-scenarios.js"></script>
+</body>
+</html>

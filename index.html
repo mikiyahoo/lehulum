@@ -374,6 +374,7 @@
 
 
     { group: 'Bill Payment',     label: 'Pay Bill (Menu)',      file: 'Pay Bill.html',                      icon: 'receipt' },
+    { group: 'Bill Payment',     label: 'Government Payment',    file: 'Bill Payment_Government.html',       icon: 'bank' },
     { group: 'Bill Payment',     label: 'All Billers',      file: 'Bill Payment_Select Biller.html',    icon: 'statement' },
     { group: 'Bill Payment',     label: 'Enter Amount',       file: 'Bill Payment_Enter Amount.html',     icon: 'money' },
     { group: 'Bill Payment',     label: 'Confirm Payment',    file: 'Bill Payment_Review.html',           icon: 'check' },
@@ -469,6 +470,52 @@
     { group: 'Credit', label: 'Errif · Opted In', file: 'Overdraft - Activated.html', icon: 'info' },
     { group: 'Credit', label: 'Credit Score · Upload Statement', file: 'Credit Score - Upload Statement.html', icon: 'info' },
     { group: 'Credit', label: 'Credit Score · Update (Fayda not linked)', file: 'Credit Score - Upload Statement.html?fayda=0', icon: 'lock' },
+
+    // ── Income Protection ──
+    { group: 'Income Protection', label: 'Individual', file: 'Income Protection.html?flow=individual', icon: 'shield' },
+    { group: 'Income Protection', label: 'Partners',   file: 'Income Protection.html?flow=partner',    icon: 'userCheck' },
+    { group: 'Income Protection', label: 'Approved',   file: 'Income Protection.html?flow=approved',   icon: 'checkCircle' },
+    { group: 'Income Protection', label: 'Invitation code', file: 'Income Protection.html?flow=partner&screen=invite', icon: 'lock' },
+    { group: 'Income Protection', label: 'Membership verified', file: 'Income Protection.html?flow=partner&screen=verify', icon: 'check' },
+    { group: 'Income Protection', label: 'Packages', file: 'Income Protection.html?flow=individual&screen=packages', icon: 'grid' },
+    { group: 'Income Protection', label: 'Disclosures & consent', file: 'Income Protection.html?flow=individual&screen=disclosures', icon: 'statement' },
+    { group: 'Income Protection', label: 'Enrollment status', file: 'Income Protection.html?flow=individual&screen=enrollStatus', icon: 'history' },
+    { group: 'Income Protection', label: 'Pay premium (PIN)', file: 'Income Protection.html?flow=approved&screen=payAuth', icon: 'lock' },
+    { group: 'Income Protection', label: 'Payment receipt', file: 'Income Protection.html?flow=approved&screen=payReceipt', icon: 'receipt' },
+    { group: 'Income Protection', label: 'Manage cover', file: 'Income Protection.html?flow=approved&screen=manageCover', icon: 'shield' },
+    { group: 'Income Protection', label: 'Digital ID card', file: 'Income Protection.html?flow=approved&screen=idCard', icon: 'voucher' },
+    { group: 'Income Protection', label: 'Cancel cover', file: 'Income Protection.html?flow=approved&screen=cancelCover', icon: 'info' },
+    { group: 'Income Protection', label: 'Renewal', file: 'Income Protection.html?flow=approved&screen=renewal', icon: 'calendar' },
+    { group: 'Income Protection', label: 'Claim evidence', file: 'Income Protection.html?flow=approved&screen=claimEvidence', icon: 'file' },
+    { group: 'Income Protection', label: 'Claim tracking & payout', file: 'Income Protection.html?flow=approved&screen=claimDetail', icon: 'receipt' },
+    { group: 'Income Protection', label: 'Reward detail', file: 'Income Protection.html?flow=approved&screen=rewardDetail', icon: 'gift' },
+    { group: 'Income Protection', label: 'Support & cases', file: 'Income Protection.html?flow=approved&screen=support', icon: 'message' },
+    { group: 'Income Protection', label: 'Inbox', file: 'Income Protection.html?flow=approved&screen=inbox', icon: 'bell' },
+    { group: 'Income Protection', label: 'USSD channel', file: 'Income Protection USSD.html', icon: 'smartphone' },
+
+    // ── Income Protection · outcome states (selected from here, not in the app) ──
+    { group: 'IP · States', label: 'Eligibility · referred',  file: 'Income Protection.html?flow=individual&screen=identity&state=referred', icon: 'history' },
+    { group: 'IP · States', label: 'Membership · pending',    file: 'Income Protection.html?flow=partner&screen=verify&state=pending', icon: 'history' },
+    { group: 'IP · States', label: 'Membership · failed',     file: 'Income Protection.html?flow=partner&screen=verify&state=failed', icon: 'info' },
+    { group: 'IP · States', label: 'Enrollment · confirmed',  file: 'Income Protection.html?flow=individual&screen=enrollStatus&state=confirmed', icon: 'checkCircle' },
+    { group: 'IP · States', label: 'Enrollment · declined',   file: 'Income Protection.html?flow=individual&screen=enrollStatus&state=declined', icon: 'info' },
+    { group: 'IP · States', label: 'Enrollment · failed',     file: 'Income Protection.html?flow=individual&screen=enrollStatus&state=failed', icon: 'info' },
+    { group: 'IP · States', label: 'Payment · insufficient',  file: 'Income Protection.html?flow=approved&screen=payAuth&state=insufficient', icon: 'money' },
+    { group: 'IP · States', label: 'Cover · grace period',    file: 'Income Protection.html?flow=approved&screen=manageCover&state=grace', icon: 'calendar' },
+    { group: 'IP · States', label: 'Cover · lapsed',          file: 'Income Protection.html?flow=approved&screen=manageCover&state=lapsed', icon: 'info' },
+    { group: 'IP · States', label: 'Cover · cancelled',       file: 'Income Protection.html?flow=approved&screen=manageCover&state=cancelled', icon: 'info' },
+    { group: 'IP · States', label: 'Claim · approved',        file: 'Income Protection.html?flow=approved&screen=claimDetail&state=approved', icon: 'checkCircle' },
+    { group: 'IP · States', label: 'Claim · paid',            file: 'Income Protection.html?flow=approved&screen=claimDetail&state=paid', icon: 'check' },
+    { group: 'IP · States', label: 'Claim · declined',        file: 'Income Protection.html?flow=approved&screen=claimDetail&state=declined', icon: 'info' },
+    { group: 'IP · States', label: 'Reward · bundle failed',  file: 'Income Protection.html?flow=approved&screen=rewardDetail&state=failed', icon: 'gift' },
+
+    // ── Trackers (Expense, Bills, Recurring, Claims & Goals, Reminders) ──
+    { group: 'Trackers', label: 'Expense Tracker',      file: 'Trackers.html?view=expense',   icon: 'money' },
+    { group: 'Trackers', label: 'Bill & Due Tracker',   file: 'Trackers.html?view=bills',     icon: 'receipt' },
+    { group: 'Trackers', label: 'Recurring Payments',   file: 'Trackers.html?view=recurring', icon: 'calendar' },
+    { group: 'Trackers', label: 'Claim & Goal Tracker', file: 'Trackers.html?view=goals',     icon: 'checkCircle' },
+    { group: 'Trackers', label: 'Reminders & Alerts',   file: 'Trackers.html?view=reminders', icon: 'bell' },
+
     { group: 'Add Money', label: 'Coming Soon', file: 'Coming Soon.html', icon: 'info' },
     { group: 'Add Money', label: 'Add Money (all options)', file: 'Add Money.html', icon: 'money' },
     { group: 'Add Money', label: 'Guide · Transfer from Bank', file: 'Add Money - Bank Guide.html', icon: 'info' },
@@ -570,6 +617,24 @@
     { group: 'Popup & Other', label: 'Update Notice PopUp',    file: 'Update Notice PopUp.html',                icon: 'bell' },
     { group: 'Popup & Other', label: 'Update Notice ToolTip',  file: 'Update Notice ToolTip.html',              icon: 'info' },
     { group: 'Popup & Other', label: 'Update Request (Optional)',file: 'Update Request_Optional.html',            icon: 'download' },
+
+    // ── Web back office · Insurance & Partner Management Portal (PRD Platform 1) ──
+    { group: 'IP · Web Portal', label: 'Portal · Dashboard',        file: 'portal/index.html#/dashboard',        icon: 'grid' },
+    { group: 'IP · Web Portal', label: 'Partners & associations',   file: 'portal/index.html#/partners',         icon: 'bank' },
+    { group: 'IP · Web Portal', label: 'Customer groups',           file: 'portal/index.html#/groups',           icon: 'map' },
+    { group: 'IP · Web Portal', label: 'Members',                   file: 'portal/index.html#/members',          icon: 'user' },
+    { group: 'IP · Web Portal', label: 'Products & benefits',       file: 'portal/index.html#/products',         icon: 'voucher' },
+    { group: 'IP · Web Portal', label: 'Enrollments',               file: 'portal/index.html#/enrollments',      icon: 'checkCircle' },
+    { group: 'IP · Web Portal', label: 'Policies & cover',          file: 'portal/index.html#/policies',         icon: 'shield' },
+    { group: 'IP · Web Portal', label: 'Payments & reconciliation', file: 'portal/index.html#/payments',         icon: 'money' },
+    { group: 'IP · Web Portal', label: 'Claims & payouts',          file: 'portal/index.html#/claims',           icon: 'receipt' },
+    { group: 'IP · Web Portal', label: 'Rewards & fulfilment',      file: 'portal/index.html#/rewards',          icon: 'gift' },
+    { group: 'IP · Web Portal', label: 'Notifications',             file: 'portal/index.html#/notifications',    icon: 'bell' },
+    { group: 'IP · Web Portal', label: 'Reports & analytics',       file: 'portal/index.html#/reports',          icon: 'statement' },
+    { group: 'IP · Web Portal', label: 'Support cases',             file: 'portal/index.html#/support',          icon: 'message' },
+    { group: 'IP · Web Portal', label: 'Audit trail',               file: 'portal/index.html#/audit',            icon: 'history' },
+    { group: 'IP · Web Portal', label: 'PRD coverage',              file: 'portal/index.html#/coverage',         icon: 'info' },
+    { group: 'IP · Web Portal', label: 'Portal settings',           file: 'portal/index.html#/settings',         icon: 'lock' },
   ];
 
   // ============================================================

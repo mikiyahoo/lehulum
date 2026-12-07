@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Income Protection — M-PESA</title>
+<style>
+  @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
+  :root {
+    --Primary:#FE353D; --Primary-Dark:#C41520; --Primary-Light:#FFF1F2;
+    --On-Surface:#1C1C21; --On-Surface-Low:#7C7C87; --Border:#E8E8EC;
+    --Field:#F8F8F9; --Field-Border:#EFEFF1; --Background:#F5F5F5;
+    --Success:#16A34A; --Success-Light:#E8F9EE;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:Switzer,sans-serif; background:transparent; display:flex; justify-content:center; align-items:center; min-height:100vh; padding:20px; color:var(--On-Surface); }
+  button,input,select,textarea { font:inherit; }
+  button { -webkit-tap-highlight-color:transparent; }
+
+  .phone-frame { width:360px; height:780px; background:var(--Background); border-radius:30px; overflow:hidden; position:relative; box-shadow:0 20px 60px rgba(0,0,0,.15); display:flex; flex-direction:column; }
+  .app-content { height:100%; min-height:0; display:flex; flex-direction:column; position:relative; }
+
+  /* Status Bar */
+  .top-header { position:relative; z-index:9; flex-shrink:0; color:var(--On-Surface); background:var(--Background); }
+  .status-bar { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; height:44px; min-height:44px; padding:14px 24px 8px; background:var(--Background); color:var(--On-Surface); flex-shrink:0; }
+  .status-bar .time { font-size:14px; font-weight:600; color:var(--On-Surface); }
+  .status-icons { display:flex; align-items:center; gap:6px; }
+  .status-icons svg { width:18px; height:18px; }
+
+  /* Header */
+  .header-nav { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; padding:4px 16px 12px; background:var(--Background); color:var(--On-Surface); flex-shrink:0; }
+  .icon-btn { position:relative; width:36px; height:36px; border:0; border-radius:50%; background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background .15s; }
+  .icon-btn:hover { background:rgba(0,0,0,.05); }
+  .icon-btn svg { width:21px; height:21px; stroke:var(--On-Surface); stroke-width:1.9; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .header-title { flex:1; text-align:center; color:var(--On-Surface); font-size:17px; font-weight:600; }
+
+  /* Scroll & Bottom */
+  .scroll { flex:1; min-height:0; overflow-y:auto; padding:16px 16px 18px; display:flex; flex-direction:column; gap:14px; }
+  .scroll > * { flex-shrink:0; }
+  .scroll::-webkit-scrollbar { width:0; }
+  .bottom-area { flex-shrink:0; padding:10px 16px 8px; background:var(--Background); border-top:1px solid rgba(232,232,236,.8); z-index:8; }
+  .primary-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:52px; border:0; border-radius:14px; background:var(--Primary); color:#FFF; font-size:15px; font-weight:600; cursor:pointer; box-shadow:0 4px 16px rgba(254,53,61,.26); transition:background .18s,transform .18s,box-shadow .18s; }
+  .primary-btn:hover { background:#E52E36; box-shadow:0 6px 20px rgba(254,53,61,.3); }
+  .primary-btn:active { transform:scale(.985); }
+  .primary-btn:disabled { background:#E0E0E0; color:var(--On-Surface-Low); box-shadow:none; cursor:not-allowed; transform:none; }
+  .primary-btn svg { width:18px; height:18px; stroke:currentColor; stroke-width:2; fill:none; }
+  .secondary-btn { display:block; width:100%; min-height:40px; margin-top:6px; border:0; background:transparent; color:var(--Primary); font-size:13px; font-weight:600; cursor:pointer; }
+  /* Two actions on one row: secondary left, primary right */
+  .footer-dual { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:center; }
+  .footer-dual .primary-btn { height:52px; }
+  .ghost-solid { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; height:52px; border:1px solid var(--Border); border-radius:14px; background:#FFF; color:var(--On-Surface); font-size:14px; font-weight:600; cursor:pointer; transition:background .15s, border-color .15s; }
+  .ghost-solid:hover { background:#FCFCFD; border-color:#DADAE0; }
+  .ghost-solid:active { transform:scale(.985); }
+  .button-note { margin-top:7px; color:var(--On-Surface-Low); font-size:11.5px; line-height:1.4; text-align:center; }
+  .home-indicator { flex-shrink:0; width:98px; height:4px; border-radius:9px; margin:2px auto 7px; background:#BFC0C8; }
+
+  /* ============================================================
+     1. Full-Bleed Cover Screen (Inspired by Reference 2 + Lehulum Red)
+     ============================================================ */
+  .cover-wrap { display:flex; flex-direction:column; min-height:100%; background:#FFF; }
+  .cover-media { position:relative; height:360px; flex-shrink:0; overflow:hidden; background:#8F0D16; }
+  .cover-photo { width:100%; height:100%; object-fit:cover; object-position:center 32%; display:block; }
+  .cover-gradient {
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(28,28,33,.36) 0%, rgba(143,13,22,.18) 45%, rgba(143,13,22,.72) 100%);
+  }
+  .cover-pattern {
+    position:absolute; inset:0; opacity:.14; pointer-events:none;
+    background-image:radial-gradient(circle at 20% 25%, #FFF 1.5px, transparent 1.5px), radial-gradient(circle at 80% 65%, #FFF 1.5px, transparent 1.5px);
+    background-size:28px 28px;
+  }
+  .cover-float-pill {
+    position:absolute; display:inline-flex; align-items:center; gap:6px;
+    padding:7px 11px; border-radius:999px;
+    background:rgba(255,255,255,.18); backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.32); color:#FFF;
+    font-size:11.5px; font-weight:600; box-shadow:0 4px 14px rgba(0,0,0,.12);
+  }
+  .cover-float-pill svg { width:14px; height:14px; stroke:#FFF; stroke-width:2; fill:none; }
+  .pill-tl { top:96px; left:16px; }
+  .pill-tr { top:132px; right:16px; }
+  .pill-bl { bottom:44px; left:16px; }
+
+  .cover-sheet {
+    position:relative; flex:1; margin-top:-28px; background:#FFF;
+    border-radius:28px 28px 0 0; padding:42px 20px 14px;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    box-shadow:0 -8px 28px rgba(0,0,0,.1);
+  }
+  .cover-emblem {
+    position:absolute; top:-28px; left:50%; transform:translateX(-50%);
+    width:58px; height:58px; border-radius:18px;
+    background:linear-gradient(135deg, #FF4A50 0%, #E0262D 65%, #B3131A 100%);
+    display:grid; place-items:center; color:#FFF;
+    border:4px solid #FFF; box-shadow:0 8px 20px rgba(224,38,45,.32);
+  }
+  .cover-emblem svg { width:26px; height:26px; stroke:#FFF; stroke-width:2.1; fill:none; }
+  .cover-kicker {
+    display:inline-flex; align-items:center; gap:5px; padding:4px 10px;
+    border-radius:999px; background:var(--Primary-Light); color:var(--Primary-Dark);
+    font-size:11px; font-weight:700; letter-spacing:.3px; text-transform:uppercase;
+  }
+  .cover-sheet h1 { margin-top:10px; font-size:23px; font-weight:700; line-height:1.15; letter-spacing:-.4px; color:var(--On-Surface); max-width:270px; }
+  .cover-sheet p { margin-top:8px; font-size:13px; line-height:1.48; color:var(--On-Surface-Low); max-width:285px; }
+  .cover-highlights {
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; width:100%; margin-top:16px;
+  }
+  .cover-hl {
+    padding:10px 6px; border-radius:14px; background:var(--Field); border:1px solid var(--Field-Border);
+    display:flex; flex-direction:column; align-items:center; gap:5px;
+  }
+  .cover-hl i {
+    width:28px; height:28px; border-radius:9px; background:var(--Primary-Light);
+    display:grid; place-items:center; color:var(--Primary);
+  }
+  .cover-hl i svg { width:15px; height:15px; stroke:currentColor; stroke-width:2; fill:none; }
+  .cover-hl span { font-size:11px; font-weight:600; color:var(--On-Surface); line-height:1.25; }
+  .lang-toggle { position:absolute; top:14px; right:16px; display:flex; padding:3px; gap:2px; border-radius:999px; background:var(--Field); border:1px solid var(--Field-Border); }
+  .lang-toggle button { min-width:38px; height:26px; padding:0 9px; border:0; border-radius:999px; background:transparent; color:var(--On-Surface-Low); font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer; }
+  .lang-toggle button.selected { background:#FFF; color:var(--On-Surface); box-shadow:0 1px 5px rgba(0,0,0,.08); }
+
+  /* ============================================================
+     2. Step Progress & Fieldless Inputs
+     ============================================================ */
+  .step-progress { display:flex; align-items:center; gap:8px; margin-bottom:2px; }
+  .step-track { flex:1; height:5px; border-radius:99px; background:#E6E6EA; overflow:hidden; }
+  .step-fill { height:100%; border-radius:99px; background:linear-gradient(90deg, var(--Primary), #FF6B70); transition:width .3s ease; }
+  .step-label { font-size:11.5px; font-weight:600; color:var(--On-Surface-Low); white-space:nowrap; }
+
+  .page-heading h1 { font-size:21px; font-weight:700; line-height:1.2; letter-spacing:-.25px; }
+  .page-heading p { margin-top:5px; color:var(--On-Surface-Low); font-size:13px; line-height:1.48; }
+
+  .card { background:#FFF; border:1px solid var(--Border); border-radius:18px; padding:16px; box-shadow:0 2px 10px rgba(0,0,0,.035); }
+  .card-title { display:flex; align-items:center; gap:9px; margin-bottom:10px; font-size:15.5px; font-weight:700; }
+  .card-title svg { width:19px; height:19px; stroke:var(--Primary); stroke-width:1.9; fill:none; }
+
+  .field { display:flex; flex-direction:column; gap:6px; margin-top:12px; }
+  .card > .field:first-child { margin-top:0; }
+  .field label { font-size:13px; color:var(--On-Surface); font-weight:600; }
+  .field input,.field select,.field textarea {
+    min-height:54px; width:100%; padding:0 16px;
+    border:1px solid var(--Field-Border); border-radius:14px; outline:none;
+    background:var(--Field); color:var(--On-Surface); font-size:15px; font-weight:600;
+    transition:border-color .15s, background .15s, box-shadow .15s;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus {
+    background:#FFF; border-color:var(--Primary); box-shadow:0 0 0 3px rgba(254,53,61,.09);
+  }
+  .field input::placeholder,.field textarea::placeholder { color:#A5A5AE; font-weight:400; }
+  .field select { font-size:14px; font-weight:500; }
+  .field textarea { min-height:86px; padding:12px 16px; resize:vertical; line-height:1.45; font-size:14px; font-weight:400; }
+
+  .occupation-select { position:relative; }
+  .select-trigger { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:54px; padding:0 16px; border:1px solid var(--Field-Border); border-radius:14px; background:var(--Field); color:var(--On-Surface); text-align:left; font-size:15px; font-weight:500; cursor:pointer; }
+  .select-trigger:focus-visible { outline:2px solid var(--Primary); outline-offset:2px; }
+  .select-trigger .placeholder { color:#A5A5AE; font-weight:400; }
+  .select-trigger svg { width:19px; height:19px; stroke:var(--On-Surface-Low); stroke-width:1.8; fill:none; }
+  .select-menu { position:absolute; z-index:30; right:0; bottom:calc(100% + 6px); left:0; max-height:240px; overflow-y:auto; scrollbar-width:none; padding:6px; border:1px solid var(--Border); border-radius:14px; background:#FFF; box-shadow:0 8px 24px rgba(28,28,33,.16); }
+  .select-menu::-webkit-scrollbar { display:none; }
+  .select-option { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:42px; padding:8px 12px; border:0; border-radius:9px; background:#FFF; color:var(--On-Surface); text-align:left; font-size:14px; font-weight:500; cursor:pointer; }
+  .select-option:hover,.select-option.selected { background:var(--Primary-Light); color:var(--Primary); }
+  .select-option.selected { font-weight:700; }
+  .select-check { width:18px; height:18px; border:1.5px solid #C8C8D0; border-radius:50%; flex-shrink:0; }
+  .select-option.selected .select-check { display:grid; place-items:center; border-color:var(--Primary); background:var(--Primary); color:#FFF; font-size:11px; }
+  .field-hint { margin-top:2px; color:var(--On-Surface-Low); font-size:12px; line-height:1.45; }
+
+  .notice { display:flex; align-items:flex-start; gap:10px; padding:13px 14px; border:1px solid #F2D8D9; border-radius:14px; background:#FFF9F9; color:#5C4546; font-size:12px; line-height:1.5; }
+  .notice svg { width:18px; height:18px; flex-shrink:0; stroke:var(--Primary); stroke-width:1.9; fill:none; }
+  .status-card { display:flex; align-items:flex-start; gap:11px; padding:13px 14px; border:1px solid #C3EBD0; border-radius:16px; background:var(--Success-Light); color:#166534; }
+  .status-card.pending { border-color:#F1E0B9; background:#FFFAEF; color:#75520D; }
+  .status-card svg { width:20px; height:20px; flex-shrink:0; stroke:currentColor; stroke-width:2; fill:none; }
+  .status-card strong { display:block; font-size:14px; }
+  .status-card small { display:block; margin-top:3px; font-size:12px; line-height:1.45; }
+
+  /* ============================================================
+     3. Policy Preview Card & Digital Partner Card (Ref 1 & 3)
+     ============================================================ */
+  .policy-hero-card {
+    position:relative; overflow:hidden; border-radius:22px; padding:18px; color:#FFF;
+    background:linear-gradient(135deg, #FF4A50 0%, #E0262D 58%, #A41016 100%);
+    box-shadow:0 8px 24px rgba(196,21,32,.24);
+  }
+  .policy-hero-card::before {
+    content:''; position:absolute; right:-36px; top:-36px; width:150px; height:150px;
+    border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.22) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .policy-hero-card::after {
+    content:''; position:absolute; left:-24px; bottom:-44px; width:130px; height:130px;
+    border-radius:50%; background:rgba(255,255,255,.08); pointer-events:none;
+  }
+  .ph-top { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .ph-brand { display:flex; align-items:center; gap:10px; }
+  .ph-ic { width:40px; height:40px; border-radius:12px; background:rgba(255,255,255,.2); backdrop-filter:blur(6px); display:grid; place-items:center; }
+  .ph-ic svg { width:20px; height:20px; stroke:#FFF; stroke-width:2; fill:none; }
+  .ph-brand b { display:block; font-size:16px; font-weight:700; }
+  .ph-brand small { display:block; font-size:11.5px; color:rgba(255,255,255,.85); }
+  .ph-pill { padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.22); font-size:11px; font-weight:700; white-space:nowrap; }
+  .ph-mid { position:relative; z-index:1; margin-top:16px; display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
+  .ph-mid small { display:block; font-size:11px; color:rgba(255,255,255,.8); text-transform:uppercase; letter-spacing:.4px; }
+  .ph-mid strong { display:block; margin-top:2px; font-size:20px; font-weight:700; letter-spacing:-.2px; }
+  .ph-cta {
+    height:34px; padding:0 14px; border:0; border-radius:999px; background:#FFF; color:var(--Primary-Dark);
+    font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;
+    box-shadow:0 3px 10px rgba(0,0,0,.12);
+  }
+  .ph-meta { position:relative; z-index:1; margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,.22); display:flex; justify-content:space-between; font-size:11.5px; color:rgba(255,255,255,.9); }
+  .ph-cycle { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:10.5px; letter-spacing:.2px; color:rgba(255,255,255,.78); }  .ph-cycle b { color:#FFF; font-weight:700; }
+  .ph-track { position:relative; z-index:1; height:4px; margin-top:6px; border-radius:99px; background:rgba(255,255,255,.24); overflow:hidden; }
+  .ph-track i { display:block; height:100%; border-radius:99px; background:#FFF; }
+  .mini-prog { display:block; height:5px; margin-top:7px; border-radius:99px; background:#EFEFF2; overflow:hidden; }
+  .mini-prog i { display:block; height:100%; border-radius:99px; background:var(--Primary); }
+  .ph-track i, .mini-prog i { transform-origin:left center; animation:barIn .5s ease-out both; }
+  @keyframes barIn { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) { .ph-track i, .mini-prog i { animation:none; } }
+  .mini-prog.on-green i { background:var(--Success); }
+
+  /* Digital member card (policy ID) */
+  .id-card { position:relative; overflow:hidden; border-radius:22px; padding:18px 18px 16px; color:#FFF; background:linear-gradient(135deg,#FF4A50 0%,#E0262D 58%,#A41016 100%); box-shadow:0 10px 28px rgba(196,21,32,.26); }
+  .id-card::after { content:''; position:absolute; right:-46px; top:-46px; width:170px; height:170px; border-radius:50%; background:rgba(255,255,255,.12); pointer-events:none; }
+  .id-brand { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; font-size:10px; letter-spacing:.7px; text-transform:uppercase; color:rgba(255,255,255,.78); }
+  .id-brand b { color:#FFF; font-weight:700; letter-spacing:.2px; }
+  .id-holder { position:relative; z-index:1; margin-top:16px; }
+  .id-holder strong { display:block; font-size:20px; font-weight:700; letter-spacing:-.3px; }
+  .id-holder small { display:block; margin-top:2px; font-size:11.5px; color:rgba(255,255,255,.8); }
+  .id-foot { position:relative; z-index:1; display:flex; align-items:flex-end; gap:14px; margin-top:16px; }
+  .id-grid { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; }
+  .id-grid small { display:block; font-size:9px; letter-spacing:.5px; text-transform:uppercase; color:rgba(255,255,255,.7); }
+  .id-grid b { display:block; margin-top:2px; font-size:12.5px; font-weight:700; }
+  .id-qr { width:64px; height:64px; padding:5px; border-radius:10px; background:#FFF; flex-shrink:0; }
+  .q-badge { position:absolute; top:8px; right:8px; width:8px; height:8px; border-radius:50%; background:var(--Primary); border:1.5px solid #FFF; box-shadow:0 1px 3px rgba(0,0,0,.15); }
+  .hdr-badge { position:absolute; top:1px; right:0; min-width:16px; height:16px; padding:0 4px; border-radius:99px; background:var(--Primary); color:#FFF; font-size:9.5px; font-weight:700; display:grid; place-items:center; border:2px solid var(--Background); }
+
+  .plan-card { position:relative; display:block; padding:14px; border:1.5px solid var(--Border); border-radius:18px; background:#FFF; box-shadow:0 2px 10px rgba(0,0,0,.04); cursor:pointer; }
+  .plan-card.selected { border-color:var(--Primary); box-shadow:0 4px 16px rgba(254,53,61,.1); }
+  .plan-radio { position:absolute; top:16px; right:14px; width:20px; height:20px; accent-color:var(--Primary); cursor:pointer; }
+  .plan-top { display:flex; align-items:center; gap:12px; padding-right:30px; }
+  .plan-icon { width:42px; height:42px; display:grid; place-items:center; flex-shrink:0; border-radius:13px; background:var(--Primary-Light); color:var(--Primary-Dark); }
+  .plan-icon svg { width:21px; height:21px; stroke:currentColor; stroke-width:1.9; fill:none; }
+  .plan-name { font-size:15.5px; font-weight:700; }
+  .plan-desc { margin-top:2px; color:var(--On-Surface-Low); font-size:12.5px; line-height:1.4; }
+  .plan-details { margin-top:12px; padding-top:10px; border-top:1px solid #F0F0F2; }
+  .plan-details-label { margin-bottom:4px; color:var(--On-Surface-Low); font-size:11px; font-weight:700; letter-spacing:.4px; }
+  .plan-row { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid #F2F2F5; font-size:13.5px; }
+  .plan-row:last-child { border-bottom:0; padding-bottom:2px; }
+  .plan-row span { color:var(--On-Surface-Low); }
+  .plan-row strong { text-align:right; font-weight:600; }
+
+  .consent-panel { padding:14px 16px; border-radius:16px; background:#FFF; border:1px solid var(--Border); margin-bottom:10px; }
+  .term-row { display:flex; align-items:flex-start; gap:10px; font-size:13px; line-height:1.48; cursor:pointer; }
+  .term-row input { width:20px; height:20px; margin-top:1px; accent-color:var(--Primary); flex-shrink:0; }
+  .inline-link { border:0; padding:0; background:none; color:var(--Primary-Dark); font:inherit; font-weight:600; text-decoration:underline; cursor:pointer; }
+
+  /* ============================================================
+     4. Dashboard & Claims Timeline (Inspired by Ref 1, 3, 4)
+     ============================================================ */
+  .dash-greet { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .dash-user { display:flex; align-items:center; gap:10px; }
+  .dash-avatar {
+    width:40px; height:40px; border-radius:50%; background:var(--Primary-Light); color:var(--Primary-Dark);
+    display:grid; place-items:center; font-size:15px; font-weight:700; border:2px solid #FFF; box-shadow:0 2px 8px rgba(0,0,0,.08);
+  }
+  .dash-user small { display:block; font-size:11.5px; color:var(--On-Surface-Low); }
+  .dash-user strong { display:block; font-size:15.5px; font-weight:700; color:var(--On-Surface); }
+  .dash-badge { padding:5px 10px; border-radius:999px; color:#75520D; background:#FFF4D9; font-size:11.5px; font-weight:700; white-space:nowrap; }
+  .dash-badge.active { color:var(--Success); background:var(--Success-Light); }
+
+  /* 4 Quick Action Tiles (Ref 1 & 4) */
+  .quick-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+  .q-tile {
+    position:relative;
+    display:flex; flex-direction:column; align-items:center; gap:6px; padding:11px 4px;
+    border-radius:16px; background:#FFF; border:1px solid var(--Border); cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.03); transition:transform .15s, border-color .15s;
+  }
+  .q-tile:hover { border-color:#F7C6CA; transform:translateY(-1px); }
+  .q-tile:active { transform:scale(.97); }
+  .q-tile i { width:34px; height:34px; border-radius:11px; background:var(--Primary-Light); color:var(--Primary); display:grid; place-items:center; }
+  .q-tile i svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.9; fill:none; }
+  .q-tile span { font-size:11px; font-weight:600; color:var(--On-Surface); text-align:center; line-height:1.2; }
+
+  .sec-row { display:flex; align-items:center; justify-content:space-between; margin:2px 2px -4px; }
+  .sec-row b { font-size:15px; font-weight:700; }
+  .sec-row button { border:0; background:none; color:var(--Primary); font-size:12px; font-weight:600; cursor:pointer; }
+
+  .dash-action { display:flex; align-items:center; gap:12px; width:100%; padding:13px 14px; border:1px solid var(--Border); border-radius:16px; background:#FFF; text-align:left; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.03); transition:transform .12s ease, border-color .15s ease, box-shadow .15s ease; }
+  .dash-action:hover { border-color:#F7C6CA; box-shadow:0 4px 14px rgba(196,21,32,.07); }
+  .dash-action:active { transform:scale(.995); }
+  .dash-action .choice-icon { width:38px; height:38px; border-radius:12px; background:var(--Primary-Light); color:var(--Primary); display:grid; place-items:center; flex-shrink:0; }
+  .dash-action .choice-icon svg { width:19px; height:19px; stroke:currentColor; stroke-width:1.9; fill:none; }
+  .dash-action strong { display:block; font-size:14px; font-weight:600; }
+  .dash-action small { display:block; margin-top:2px; color:var(--On-Surface-Low); font-size:12px; }
+  .dash-action .chevron { margin-left:auto; color:var(--Primary); font-size:20px; font-weight:600; }
+
+  .list-row { display:flex; align-items:center; gap:11px; padding:11px 0; }
+  .list-row + .list-row { border-top:1px solid #F0F0F2; }
+  .list-row svg { width:18px; height:18px; flex-shrink:0; stroke:var(--Primary); stroke-width:1.8; fill:none; }
+  .list-row div { flex:1; min-width:0; }
+  .list-row strong { display:block; font-size:13.5px; font-weight:600; }
+  .list-row small { display:block; margin-top:2px; color:var(--On-Surface-Low); font-size:12px; }
+  .list-row b { color:var(--On-Surface-Low); font-size:12px; font-weight:600; text-align:right; }
+
+  /* Claim Progress & Timeline (Ref 4) */
+  .progress-card { background:#FFF; border:1px solid var(--Border); border-radius:18px; padding:15px; }
+  .progress-head { display:flex; align-items:center; gap:10px; }
+  .progress-ic { width:34px; height:34px; border-radius:10px; background:var(--Primary-Light); color:var(--Primary); display:grid; place-items:center; flex-shrink:0; }
+  .progress-ic svg { width:18px; height:18px; stroke:currentColor; stroke-width:2; fill:none; }
+  .progress-bar-wrap { display:flex; align-items:center; gap:10px; margin-top:12px; }
+  .progress-bar { flex:1; height:7px; border-radius:99px; background:#EFEFF2; overflow:hidden; }
+  .progress-bar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg, var(--Primary), #FF6B70); }
+  .progress-pct { font-size:12px; font-weight:700; color:var(--On-Surface); }
+
+  .timeline { display:flex; flex-direction:column; margin-top:4px; }
+  .timeline-item { display:flex; gap:12px; min-height:48px; }
+  .timeline-mark { display:flex; flex-direction:column; align-items:center; width:14px; }
+  .timeline-mark i { width:11px; height:11px; border-radius:50%; background:#E2E2E7; border:2px solid #FFF; box-shadow:0 0 0 1.5px #D0D0D8; }
+  .timeline-item.done .timeline-mark i { background:var(--Primary); box-shadow:0 0 0 1.5px var(--Primary); }
+  .timeline-mark b { width:2px; flex:1; min-height:22px; background:#E8E8EC; margin:2px 0; }
+  .timeline-item.done .timeline-mark b { background:#F7B4B7; }
+  .timeline-copy strong { display:block; font-size:13.5px; font-weight:600; }
+  .timeline-copy small { display:block; margin-top:2px; color:var(--On-Surface-Low); font-size:11.5px; }
+
+  .reward-card { display:flex; gap:12px; padding:13px 14px; background:#FFF; border:1px solid var(--Border); border-radius:16px; }
+  .reward-icon { display:grid; place-items:center; width:36px; height:36px; flex-shrink:0; border-radius:11px; background:#FFF4DB; color:#A56D00; font-size:16px; }
+  .reward-card strong { display:block; font-size:14px; }
+  .reward-card small { display:block; margin-top:3px; color:var(--On-Surface-Low); font-size:12px; }
+
+  .faq-item { padding:11px 0; border-bottom:1px solid #EFEFF2; }
+  .faq-item:first-child { padding-top:0; }
+  .faq-item:last-child { border-bottom:0; padding-bottom:0; }
+  .faq-item summary { cursor:pointer; list-style:none; font-size:13.5px; font-weight:600; }
+  .faq-item summary::-webkit-details-marker { display:none; }
+  .faq-item p { margin-top:6px; color:var(--On-Surface-Low); font-size:12px; line-height:1.5; }
+
+  /* Top Segmented Tabs (Lehulum style — no bottom nav) */
+  .dash-tabs { display:grid; grid-template-columns:repeat(4,1fr); padding:4px; border-radius:13px; background:#ECECEF; gap:3px; }
+  .dash-tabs button { min-height:38px; padding:0 4px; border:0; border-radius:10px; background:transparent; color:var(--On-Surface-Low); font-size:13px; font-weight:600; cursor:pointer; transition:background .15s,color .15s; }
+  .dash-tabs button.selected { background:#FFF; color:var(--On-Surface); box-shadow:0 1px 5px rgba(0,0,0,.07); }
+
+  /* Drawer */
+  .drawer-backdrop { position:absolute; z-index:40; inset:0; display:flex; background:rgba(28,28,33,.38); }
+  .side-drawer { display:flex; flex-direction:column; gap:8px; width:min(280px,82%); height:100%; padding:20px 14px; border-radius:0 22px 22px 0; background:#FFF; box-shadow:8px 0 26px rgba(0,0,0,.16); }
+  .drawer-head { display:flex; align-items:center; justify-content:space-between; padding:4px 4px 14px; border-bottom:1px solid var(--Border); font-size:17px; font-weight:700; }
+  .drawer-head button { display:grid; place-items:center; width:34px; height:34px; border:0; border-radius:50%; background:var(--Field); color:var(--On-Surface); font-size:22px; cursor:pointer; }
+  .drawer-item { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:10px 12px; border:0; border-radius:12px; background:#FFF; color:var(--On-Surface); text-align:left; cursor:pointer; }
+  .drawer-item:hover,.drawer-item.active { background:var(--Primary-Light); color:var(--Primary-Dark); }
+  .drawer-item svg { width:20px; height:20px; flex-shrink:0; stroke:currentColor; stroke-width:1.8; fill:none; }
+  .drawer-item strong { display:block; font-size:14px; }
+  .drawer-item small { display:block; margin-top:2px; color:var(--On-Surface-Low); font-size:12px; }
+  .drawer-divider { height:1px; margin:4px 3px; background:var(--Border); }
+
+  .claim-file { display:block; width:100%; padding:12px; border:1px dashed #D1D1D8; border-radius:12px; color:var(--On-Surface-Low); font-size:12px; background:#FAFAFB; }
+  .claim-file::file-selector-button { margin-right:8px; padding:7px 10px; border:0; border-radius:8px; background:var(--Primary-Light); color:var(--Primary); font-size:12px; font-weight:600; }
+  .small-link { border:0; background:none; color:var(--Primary); font-size:13px; font-weight:600; cursor:pointer; }
+  .toast { position:absolute; z-index:50; left:50%; bottom:91px; max-width:calc(100% - 36px); padding:11px 15px; border-radius:11px; background:#29292E; color:#FFF; font-size:12px; line-height:1.45; text-align:center; transform:translate(-50%,12px); opacity:0; pointer-events:none; transition:opacity .2s,transform .2s; }
+  .toast.show { opacity:1; transform:translate(-50%,0); }
+
+  /* ============================================================
+     5. Parity components (FR-02 · FR-05 · FR-07 · FR-08 · FR-10 ·
+        FR-11–FR-15 · FR-17 · FR-18). Additive only — the existing
+        cover / form / dashboard language is untouched.
+     ============================================================ */
+
+  /* Selectable insurance packages */
+  .pkg-list { display:flex; flex-direction:column; gap:10px; }
+  .pkg-card { position:relative; display:block; padding:14px; border:1.5px solid var(--Border); border-radius:18px; background:#FFF; box-shadow:0 2px 10px rgba(0,0,0,.04); cursor:pointer; }
+  .pkg-card.selected { border-color:var(--Primary); background:#FFFCFC; box-shadow:0 5px 18px rgba(254,53,61,.11); }
+  .pkg-radio { position:absolute; top:16px; right:14px; width:20px; height:20px; accent-color:var(--Primary); cursor:pointer; }
+  .pkg-head { padding-right:30px; }
+  .pkg-name { display:flex; align-items:center; gap:7px; font-size:15.5px; font-weight:700; }
+  .pkg-price { margin-top:3px; font-size:12.5px; color:var(--On-Surface-Low); }
+  .pkg-price b { font-size:16px; font-weight:700; color:var(--On-Surface); letter-spacing:-.2px; }
+  .pkg-badge { padding:3px 7px; border-radius:999px; background:var(--Primary-Light); color:var(--Primary-Dark); font-size:9.5px; font-weight:700; letter-spacing:.3px; text-transform:uppercase; }
+  .pkg-bullets { margin:11px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .pkg-bullets li { position:relative; padding-left:18px; font-size:12.5px; line-height:1.4; color:var(--On-Surface-Low); }
+  .pkg-bullets li::before { content:'✓'; position:absolute; left:0; top:0; color:var(--Success); font-weight:700; }
+  .pkg-terms { display:flex; justify-content:center; margin-top:2px; }
+
+  /* Versioned disclosure + consent receipt */
+  .disc-section { padding:11px 0; border-bottom:1px solid #F0F0F2; }
+  .disc-section:first-child { padding-top:0; }
+  .disc-section:last-child { border-bottom:0; padding-bottom:0; }
+  .disc-section h3 { font-size:13.5px; font-weight:700; }
+  .disc-section p { margin-top:4px; color:var(--On-Surface-Low); font-size:12.5px; line-height:1.5; }
+  .disc-section ul { margin:5px 0 0; padding-left:16px; color:var(--On-Surface-Low); font-size:12.5px; line-height:1.55; }
+  .ver-tag { padding:3px 8px; border-radius:6px; border:1px solid var(--Border); background:var(--Field); color:var(--On-Surface-Low); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; font-weight:600; white-space:nowrap; }
+  .receipt-mini { padding:12px 14px; border:1.5px dashed #D9D9DF; border-radius:14px; background:#FCFCFD; }
+  .receipt-mini-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; font-size:10.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--On-Surface-Low); }
+  .rm-row { display:flex; justify-content:space-between; gap:10px; padding:3.5px 0; font-size:12px; }
+  .rm-row span { color:var(--On-Surface-Low); }
+  .rm-row b { font-weight:600; text-align:right; }
+
+  /* State banners & soft pills (mirror .status-card, wider tone range) */
+  .state-banner { display:flex; align-items:flex-start; gap:10px; padding:12px 14px; border-radius:15px; border:1px solid var(--Border); background:var(--Field); color:var(--On-Surface); font-size:12px; line-height:1.45; }
+  .state-banner svg { width:18px; height:18px; flex-shrink:0; stroke:currentColor; stroke-width:2; fill:none; }
+  .state-banner strong { display:block; font-size:13.5px; }
+  .state-banner.warn { border-color:#F1E0B9; background:#FFFAEF; color:#75520D; }
+  .state-banner.danger { border-color:#F7C6CA; background:#FFF5F5; color:#9B1C22; }
+  .state-banner.ok { border-color:#C3EBD0; background:var(--Success-Light); color:#166534; }
+  .sb-action { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .pill-soft { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px; background:var(--Field); color:var(--On-Surface-Low); font-size:10.5px; font-weight:700; white-space:nowrap; }
+  .pill-soft.ok { background:var(--Success-Light); color:#166534; }
+  .pill-soft.warn { background:#FFF4D9; color:#75520D; }
+  .pill-soft.bad { background:#FFE8E9; color:#9B1C22; }
+  .pill-soft.info { background:var(--Primary-Light); color:var(--Primary-Dark); }
+  .ghost-btn { min-height:34px; padding:0 12px; border:1px solid var(--Border); border-radius:10px; background:#FFF; color:var(--On-Surface); font-size:11.5px; font-weight:600; cursor:pointer; }
+  .ghost-btn:hover { border-color:#F7C6CA; color:var(--Primary-Dark); }
+
+  /* M-PESA PIN authorisation */
+  .pin-dots { display:flex; justify-content:center; gap:14px; margin:14px 0 2px; }
+  .pin-dot { width:15px; height:15px; border-radius:50%; border:1.8px solid #C8C8D0; transition:background .15s,border-color .15s; }
+  .pin-dot.on { background:var(--On-Surface); border-color:var(--On-Surface); }
+  .pin-dot.err { border-color:var(--Primary); background:#FFE8E9; }
+  .keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:12px; padding:9px; border:1px solid var(--Border); border-radius:18px; background:#FFF; box-shadow:0 2px 10px rgba(0,0,0,.04); }
+  .key { height:44px; border:0; border-radius:11px; background:transparent; color:#55555E; font-size:20px; font-weight:500; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .12s,transform .1s; }
+  .key:hover { background:#F7F7F8; }
+  .key:active { background:#EFEFF2; transform:scale(.95); }
+  .key.empty { pointer-events:none; }
+  .key svg { width:22px; height:22px; stroke:#55555E; stroke-width:1.7; fill:none; }
+
+  /* Reward / fulfilment stepper */
+  .stepper { display:flex; align-items:flex-start; margin-top:8px; }
+  .stepper-line { flex:1; height:2px; margin-top:13px; border-radius:2px; background:#E8E8EC; }
+  .stepper-line.done { background:#F7B4B7; }
+  .stepper-node { display:flex; flex-direction:column; align-items:center; gap:5px; width:66px; text-align:center; }
+  .stepper-node i { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:#EFEFF2; color:var(--On-Surface-Low); font-size:11px; font-style:normal; font-weight:700; box-shadow:0 0 0 1.5px #DCDCE2; }
+  .stepper-node.done i { background:var(--Primary); color:#FFF; box-shadow:0 0 0 1.5px var(--Primary); }
+  .stepper-node span { font-size:10.5px; font-weight:600; line-height:1.25; color:var(--On-Surface-Low); }
+  .stepper-node.done span { color:var(--On-Surface); }
+
+  /* Required-evidence checklist + completeness meter */
+  .check-row { display:flex; align-items:center; gap:11px; padding:10px 0; }
+  .check-row + .check-row { border-top:1px solid #F0F0F2; }
+  .chk-ic { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:var(--Field); color:var(--On-Surface-Low); flex-shrink:0; }
+  .chk-ic svg { width:17px; height:17px; stroke:currentColor; stroke-width:1.9; fill:none; }
+  .check-row.attached .chk-ic { background:var(--Success-Light); color:var(--Success); }
+  .chk-copy { flex:1; min-width:0; }
+  .chk-copy strong { display:block; font-size:13px; font-weight:600; }
+  .chk-copy small { display:block; margin-top:2px; font-size:11px; line-height:1.4; color:var(--On-Surface-Low); word-break:break-word; }
+  .upload-btn { min-height:32px; padding:0 11px; border:1px solid var(--Border); border-radius:9px; background:#FFF; color:var(--Primary); font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .check-row.attached .upload-btn { border-color:#C3EBD0; background:var(--Success-Light); color:#166534; }
+  .meter { margin-top:10px; }
+  .meter-track { height:6px; border-radius:99px; background:#EFEFF2; overflow:hidden; }
+  .meter-track i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--Primary),#FF6B70); transition:width .25s; }
+  .meter-label { display:flex; justify-content:space-between; margin-top:5px; font-size:11px; font-weight:600; color:var(--On-Surface-Low); }
+
+  /* Notification centre — filter chips + channel tags */
+  .chips { display:flex; gap:7px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex-shrink:0; min-height:32px; padding:0 12px; border:1px solid var(--Border); border-radius:999px; background:#FFF; color:var(--On-Surface-Low); font-size:12px; font-weight:600; cursor:pointer; }
+  .chip.selected { border-color:var(--Primary); background:var(--Primary); color:#FFF; box-shadow:0 3px 10px rgba(254,53,61,.22); }
+  .inbox-item { display:flex; align-items:flex-start; gap:11px; width:100%; padding:12px 13px; border:1px solid var(--Border); border-radius:16px; background:#FFF; text-align:left; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.03); }
+  .inbox-item.unread { border-color:#F7C6CA; background:#FFFCFC; }
+  .inbox-ic { width:36px; height:36px; border-radius:11px; background:var(--Primary-Light); color:var(--Primary); display:grid; place-items:center; flex-shrink:0; }
+  .inbox-ic svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.9; fill:none; }
+  .inbox-copy { flex:1; min-width:0; }
+  .inbox-copy strong { display:block; font-size:13.5px; font-weight:600; }
+  .inbox-copy small { display:block; margin-top:2px; color:var(--On-Surface-Low); font-size:11.5px; line-height:1.4; }
+  .inbox-meta { display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  .inbox-date { font-size:10.5px; font-weight:600; color:var(--On-Surface-Low); }
+  .tag { padding:2px 7px; border-radius:6px; background:var(--Field); color:var(--On-Surface-Low); font-size:9.5px; font-weight:700; letter-spacing:.2px; }
+  .tag.app { background:var(--Primary-Light); color:var(--Primary-Dark); }
+  .tag.sms { background:#EAF2FF; color:#1D4ED8; }
+  .tag.ussd { background:#F0EDFF; color:#5B3FC4; }
+  .unread-dot { width:8px; height:8px; border-radius:50%; background:var(--Primary); flex-shrink:0; margin-top:6px; }
+  .count-badge { min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--Primary); color:#FFF; font-size:10.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; margin-left:auto; }
+
+  /* Support case thread */
+  .thread { display:flex; flex-direction:column; gap:9px; padding:2px 0; }
+  .msg { max-width:88%; padding:10px 12px; border-radius:14px; font-size:12.5px; line-height:1.45; }
+  .msg .who { display:block; margin-bottom:3px; font-size:9.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; opacity:.72; }
+  .msg .when { display:block; margin-top:4px; font-size:9.5px; opacity:.6; }
+  .msg.member { align-self:flex-end; background:var(--Primary-Light); color:#5C2226; border-bottom-right-radius:5px; }
+  .msg.staff { align-self:flex-start; background:var(--Field); color:var(--On-Surface); border-bottom-left-radius:5px; }
+  .reply-row { display:flex; align-items:center; gap:8px; margin-top:12px; }
+  .reply-row input { flex:1; min-height:44px; padding:0 13px; border:1px solid var(--Field-Border); border-radius:12px; background:var(--Field); color:var(--On-Surface); font-size:13px; outline:none; }
+  .reply-row input:focus { background:#FFF; border-color:var(--Primary); }
+  .reply-send { width:44px; height:44px; flex-shrink:0; border:0; border-radius:12px; background:var(--Primary); color:#FFF; display:grid; place-items:center; cursor:pointer; box-shadow:0 3px 10px rgba(254,53,61,.25); }
+  .reply-send svg { width:18px; height:18px; stroke:#FFF; stroke-width:2; fill:none; }
+
+  /* Support topic tiles */
+  .topic-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .topic-tile { display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:12px; border:1px solid var(--Border); border-radius:15px; background:#FFF; text-align:left; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.03); }
+  .topic-tile i { width:32px; height:32px; border-radius:10px; background:var(--Primary-Light); color:var(--Primary); display:grid; place-items:center; }
+  .topic-tile i svg { width:17px; height:17px; stroke:currentColor; stroke-width:1.9; fill:none; }
+  .topic-tile strong { font-size:12.5px; font-weight:600; }
+  .topic-tile small { font-size:10.5px; line-height:1.35; color:var(--On-Surface-Low); }
+
+  /* Reward cards (extends .reward-card) */
+  .reward-card.btn { width:100%; align-items:flex-start; text-align:left; cursor:pointer; }
+  .reward-card.btn:hover { border-color:#F7C6CA; }
+  .reward-body { flex:1; min-width:0; }
+  .reward-title-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .reward-meta { display:flex; align-items:center; gap:7px; margin-top:7px; flex-wrap:wrap; }
+  .reward-meta .exp { font-size:10.5px; font-weight:600; color:var(--On-Surface-Low); }
+
+  /* Receipt */
+  .receipt-hero { display:flex; flex-direction:column; align-items:center; gap:5px; padding:18px 16px 16px; border:1px solid var(--Border); border-radius:18px; background:#FFF; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,.035); }
+  .receipt-check { width:52px; height:52px; border-radius:50%; background:var(--Success); color:#FFF; display:grid; place-items:center; box-shadow:0 6px 16px rgba(22,163,74,.26); }
+  .receipt-check svg { width:26px; height:26px; stroke:#FFF; stroke-width:2.6; fill:none; }
+  .receipt-hero h2 { margin-top:4px; font-size:16px; font-weight:700; }
+  .receipt-hero p { font-size:11.5px; color:var(--On-Surface-Low); }
+  .receipt-amt { margin-top:6px; font-size:30px; font-weight:800; letter-spacing:-.8px; color:var(--On-Surface); }
+  .receipt-amt small { margin-left:4px; font-size:13px; font-weight:600; color:var(--On-Surface-Low); letter-spacing:0; }
+  .dashed-rule { height:0; margin:6px 0; border:0; border-top:1.5px dashed #E2E2E8; }
+  .copy-inline { display:inline-flex; align-items:center; gap:4px; padding:0; border:0; background:none; color:var(--Primary); font-size:10.5px; font-weight:700; cursor:pointer; }
+  .copy-inline svg { width:12px; height:12px; stroke:currentColor; stroke-width:2; fill:none; }
+
+  @media (max-width:480px) {
+    .top-header .status-bar { height:44px !important; min-height:44px !important; padding:14px 24px 8px !important; }
+    .top-header .status-bar > .time { display:block !important; }
+    .top-header .status-bar > .status-icons { display:flex !important; }
+  }
+</style>
+<link rel="stylesheet" href="styles/device.css">
+</head>
+<body>
+<div class="phone-frame" id="phoneFrame">
+  <div class="app-content">
+    <div class="top-header">
+    <div class="status-bar">
+      <span class="time">10:00</span>
+      <div class="status-icons">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9z" fill="#1C1C21"/><path d="M5 13l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z" fill="#1C1C21"/><path d="M9 17l2 2c1.1-1.1 2.9-1.1 4 0l2-2c-2.21-2.21-5.79-2.21-8 0z" fill="#1C1C21"/></svg>
+        <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="4" height="12" rx="1" fill="#1C1C21"/><rect x="8" y="4" width="4" height="14" rx="1" fill="#1C1C21"/><rect x="14" y="2" width="4" height="16" rx="1" fill="#1C1C21"/><rect x="20" y="0" width="4" height="18" rx="1" fill="#1C1C21" opacity=".3"/></svg>
+        <svg viewBox="0 0 28 14" fill="none"><rect x="0" y="1" width="22" height="12" rx="2.5" stroke="#1C1C21" stroke-width="1.5"/><rect x="2" y="3" width="16" height="8" rx="1" fill="#1C1C21"/><rect x="24" y="4" width="2" height="6" rx="1" fill="#1C1C21"/></svg>
+      </div>
+    </div>
+    <div class="header-nav">
+      <button class="icon-btn" id="backButton" onclick="handleHeaderButton()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <span class="header-title" id="headerTitle">Income Protection</span>
+      <button class="icon-btn" id="rightBtn" onclick="openDemoPreview()" aria-label="Preview demo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+    </div>
+    </div>
+    <main class="scroll" id="screen" aria-live="polite"></main>
+    <div id="bottomArea" class="bottom-area"></div>
+    <div class="home-indicator-wrap"><div class="home-indicator"></div></div>
+  </div>
+  <div id="drawerLayer"></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const flowParam = params.get('flow');
+  const screenParam = params.get('screen');
+  const isPartnerFlow = flowParam === 'partner';
+  const isApprovedFlow = flowParam === 'approved';
+
+  /* Deep links: ?screen=<key> (optionally with ?flow=) opens any screen directly.
+     Unknown keys fall back to the flow's entry screen, so old links keep working. */
+  const SCREEN_KEYS = ['home', 'choose', 'identity', 'offer', 'packages', 'disclosures',
+    'enrollStatus', 'policyDetails', 'idCard', 'demoIntro', 'submitted', 'dashboard', 'manageCover',
+    'cancelCover', 'renewal', 'claims', 'claim', 'claimEvidence', 'claimSent', 'claimDetail',
+    'rewards', 'rewardDetail', 'help', 'support', 'supportCase', 'supportThread', 'inbox',
+    'payment', 'payAuth', 'payReceipt', 'invite', 'verify'];
+  const DEEP_APPROVED = ['dashboard', 'manageCover', 'cancelCover', 'renewal', 'inbox', 'claims',
+    'claim', 'claimEvidence', 'claimSent', 'claimDetail', 'rewards', 'rewardDetail', 'payment',
+    'payAuth', 'payReceipt', 'policyDetails', 'idCard'];
+  function readSession(key, fallback) { try { return sessionStorage.getItem(key) || fallback; } catch (e) { return fallback; } }
+  function writeSession(key, value) { try { sessionStorage.setItem(key, value); } catch (e) {} }
+  const defaultScreen = isApprovedFlow ? 'dashboard' : (isPartnerFlow ? 'invite' : 'home');
+  const initialScreen = SCREEN_KEYS.indexOf(screenParam) > -1 ? screenParam : defaultScreen;
+  const deepApproved = isApprovedFlow || DEEP_APPROVED.indexOf(initialScreen) > -1;
+
+  const state = {
+    flow: isApprovedFlow ? 'approved' : (isPartnerFlow ? 'partner' : 'individual'),
+    screen: initialScreen,
+    route: isPartnerFlow ? 'partner' : 'individual',
+    tab: 'cover',
+    name: isApprovedFlow ? 'Selam' : '',
+    phone: '',
+    occupation: '',
+    occupationOpen: false,
+    demoMenuOpen: false,
+    identityType: 'Fayda ID',
+    identityNumber: '',
+    birthDate: '',
+    eligibleChecked: false,
+    planSelected: true,
+    acceptedConsent: false,
+    previewActive: deepApproved,
+    approved: deepApproved,
+    claimType: '',
+    claimDate: '',
+    claimDetails: '',
+    claimFile: '',
+    claimRef: '',
+    recurring: isApprovedFlow,
+    /* ── parity state (FR-02 … FR-18) ── */
+    inviteCode: 'IP-INV-7741',
+    assocRef: '',
+    verifyStatus: 'verified',
+    pkg: 'essential',
+    consentRead: false,
+    consentData: false,
+    consentAt: '',
+    consentVersion: 'IP-CONSENT-v3.0',
+    enrollStatus: 'pending',
+    policyNo: isApprovedFlow ? 'IP-2026-8410' : 'IP-2026-8492',
+    payError: '',
+    payDemo: false,
+    payPin: '',
+    txnRef: '',
+    coverStatus: 'active',
+    cancelReason: '',
+    renewPkg: 'essential',
+    claimEvidence: {},
+    claim: null,
+    claimDemo: 'rfi',
+    claimDetailId: 'current',
+    claimRfiReceived: false,
+    rewardId: 'welcome',
+    bundleState: 'delivered',
+    supportBack: 'help',
+    supportTopic: 'Claim',
+    supportDesc: '',
+    supportFile: '',
+    supportCaseRef: 'IP-CASE-2041',
+    replyText: '',
+    escalated: false,
+    inboxFilter: 'all',
+    inboxRead: {},
+    policyBack: 'offer',
+    cases: [],
+    /* ── PRD gap closure: goals (FR-16), bill tracker, eligibility referral (FR-04), localisation ── */
+    lang: readSession('ipLang', 'en') === 'am' ? 'am' : 'en',
+    identityResult: ''
+  };
+
+  /* State variants are selected from the App Hub, not inside the app:
+     ?screen=<key>&state=<variant> (e.g. verify + pending, manageCover + grace). */
+  const STATE_VARIANTS = {
+    verify: { field: 'verifyStatus', allowed: ['verified', 'pending', 'failed'] },
+    enrollStatus: { field: 'enrollStatus', allowed: ['pending', 'confirmed', 'declined', 'failed'] },
+    claimDetail: { field: 'claimDemo', allowed: ['rfi', 'approved', 'paid', 'declined'] },
+    manageCover: { field: 'coverStatus', allowed: ['active', 'grace', 'lapsed', 'cancelled'] },
+    cancelCover: { field: 'coverStatus', allowed: ['active', 'grace', 'lapsed', 'cancelled'] },
+    renewal: { field: 'coverStatus', allowed: ['active', 'grace', 'lapsed', 'cancelled'] },
+    rewardDetail: { field: 'bundleState', allowed: ['delivered', 'failed'] },
+    payAuth: { field: 'payDemo', allowed: ['insufficient', 'ok'] },
+    identity: { field: 'identityResult', allowed: ['passed', 'referred'] }
+  };
+  (function applyStateVariant() {
+    const variant = (params.get('state') || '').toLowerCase();
+    if (!variant) return;
+    const def = STATE_VARIANTS[state.screen];
+    if (!def) return;
+    if (def.field === 'payDemo') { state.payDemo = variant === 'insufficient'; return; }
+    if (def.allowed.indexOf(variant) > -1) state[def.field] = variant;
+    if (state.screen === 'claimDetail') state.claimDetailId = 'current';
+    if (state.screen === 'verify' && variant === 'failed') state.inviteCode = 'IP-INV-0000';
+    if (state.screen === 'identity' && variant === 'passed') { state.identityResult = ''; state.eligibleChecked = true; }
+  })();
+
+  /* PRD customer segments (7 sectors) */
+  const occupations = [
+    'Transportation', 'Trade and Small Businesses', 'Agriculture', 'Skilled Workers',
+    'Manual Workers and Labor', 'Community and Personal Services', 'Salaried and Other Employment'
+  ];
+
+  /* ── Localisation (NFR): first-seen main-flow strings only; everything else stays English ── */
+  const T = {
+    en: {
+      'title.home': 'Income Protection', 'title.invite': 'Association invitation', 'title.verify': 'Membership verification',
+      'title.packages': 'Choose a package', 'title.disclosures': 'Product disclosure', 'title.enrollStatus': 'Enrollment status',
+      'home.kicker': 'M-PESA Income Protection', 'home.kickerPartner': 'Partner Protection',
+      'home.h1': 'Protect your income every day',
+      'home.sub': 'Financial support when illness or injury keeps you from work — managed directly in M-PESA.',
+      'home.subPartner': 'Your partner profile is ready on file. Review your policy terms and confirm consent in seconds.',
+      'home.hl1': 'All work types', 'home.hl2': 'M-PESA billing', 'home.hl3': 'Fast claims',
+      'home.cta': 'Explore cover', 'home.ctaPartner': 'Continue to membership check', 'home.invite': 'I have an invitation code',
+      'home.note': 'No payment is collected at this step.',
+      'invite.verify': 'Verify membership', 'common.individual': 'Register individually',
+      'verify.continue': 'Continue to packages', 'verify.retryNow': 'Retry now', 'verify.notify': 'Notify me', 'verify.retry': 'Retry verification',
+      'packages.continue': 'Continue with {pkg}', 'disclosures.submit': 'Agree & submit',
+      'enroll.pay': 'Set up payment', 'enroll.support': 'Contact support', 'enroll.new': 'Start a new request',
+      'enroll.retry': 'Retry submission', 'enroll.refresh': 'Refresh status'
+    },
+    am: {
+      'title.home': 'የገቢ ጥበቃ መድን', 'title.invite': 'የማኅበር ግብዣ', 'title.verify': 'የአባልነት ማረጋገጫ',
+      'title.packages': 'ጥቅል ይምረጡ', 'title.disclosures': 'የምርት መግለጫ', 'title.enrollStatus': 'የምዝገባ ሁኔታ',
+      'home.kicker': 'M-PESA የገቢ ጥበቃ መድን', 'home.kickerPartner': 'የአጋር ጥበቃ',
+      'home.h1': 'ገቢዎን በየቀኑ ይጠብቁ',
+      'home.sub': 'ህመም ወይም ጉዳት ከሥራ ሲያስቀርዎ የገንዘብ ድጋፍ — በቀጥታ በM-PESA የሚተዳደር።',
+      'home.subPartner': 'የአጋር መረጃዎ ተመዝግቧል። የፖሊሲ ውሎችን ይመልከቱ እና ፈቃድዎን በሰከንዶች ያረጋግጡ።',
+      'home.hl1': 'ሁሉም የሥራ ዓይነቶች', 'home.hl2': 'በM-PESA ክፍያ', 'home.hl3': 'ፈጣን የካሳ ጥያቄ',
+      'home.cta': 'ሽፋኑን ይመልከቱ', 'home.ctaPartner': 'ወደ አባልነት ማረጋገጫ ይቀጥሉ', 'home.invite': 'የግብዣ ኮድ አለኝ',
+      'home.note': 'በዚህ ደረጃ ምንም ክፍያ አይሰበሰብም።',
+      'invite.verify': 'አባልነትዎን ያረጋግጡ', 'common.individual': 'በግል ይመዝገቡ',
+      'verify.continue': 'ወደ ጥቅሎች ይቀጥሉ', 'verify.retryNow': 'አሁን እንደገና ይሞክሩ', 'verify.notify': 'አሳውቁኝ', 'verify.retry': 'ማረጋገጫውን እንደገና ይሞክሩ',
+      'packages.continue': 'በ{pkg} ጥቅል ይቀጥሉ', 'disclosures.submit': 'ይስማሙ እና ያስገቡ',
+      'enroll.pay': 'ክፍያ ያዘጋጁ', 'enroll.support': 'ድጋፍ ያግኙ', 'enroll.new': 'አዲስ ጥያቄ ይጀምሩ',
+      'enroll.retry': 'እንደገና ያስገቡ', 'enroll.refresh': 'ሁኔታውን ያድሱ'
+    }
+  };
+  function t(key, vars) {
+    let s = (T[state.lang] || T.en)[key] || T.en[key] || key;
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.replace('{' + k + '}', vars[k]); });
+    return s;
+  }
+  function setLang(l) {
+    state.lang = l === 'am' ? 'am' : 'en';
+    writeSession('ipLang', state.lang);
+    document.documentElement.lang = state.lang;
+    render();
+  }
+
+  const icon = name => ({
+    shield:'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>',
+    heart:'<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>',
+    wallet:'<svg viewBox="0 0 24 24"><path d="M4 6.5h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h13"/><path d="M17 13h4"/><circle cx="17" cy="14" r=".7"/></svg>',
+    file:'<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>',
+    users:'<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>',
+    check:'<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>',
+    info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v5M12 8h.01"/></svg>',
+    calendar:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+    bell:'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>',
+    star:'<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    help:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
+    arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    upload:'<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
+    send:'<svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>',
+    lock:'<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>',
+    alert:'<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>',
+    close:'<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    phone:'<svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8.1 9.5a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/></svg>',
+    refresh:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></svg>',
+    gift:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8S9.5 3 7 4.5 8.5 8 12 8zM12 8s2.5-5 5-3.5S15.5 8 12 8z"/></svg>',
+    copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    home:'<svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10z"/></svg>'
+  }[name] || '');
+
+  const esc = v => String(v || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let toastTimer;
+  function showToast(m) {
+    $('toast').textContent = m;
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+  }
+  function setScreen(s) { state.screen = s; state.demoMenuOpen = false; render(); $('screen').scrollTop = 0; }
+  function setTab(t) { state.tab = t; state.screen = 'dashboard'; state.demoMenuOpen = false; render(); $('screen').scrollTop = 0; }
+  function handleHeaderButton() {
+    if (state.screen === 'home' || (state.screen === 'dashboard' && state.approved)) { location.href = 'More Services.html'; return; }
+    goBack();
+  }
+  function closeDemoMenu() { state.demoMenuOpen = false; render(); }
+  function openDemoPreview() { setScreen('demoIntro'); }
+  function startDemoCover() {
+    state.previewActive = true;
+    state.tab = 'cover';
+    state.screen = 'dashboard';
+    state.demoMenuOpen = false;
+    render();
+    $('screen').scrollTop = 0;
+  }
+  function returnHome() { state.previewActive = false; setScreen('home'); }
+  function goBack() {
+    const back = {
+      choose: 'home',
+      identity: 'choose',
+      offer: state.flow === 'partner' ? 'home' : 'identity',
+      packages: state.flow === 'partner' ? 'verify' : 'identity',
+      disclosures: 'packages',
+      enrollStatus: 'disclosures',
+      policyDetails: state.policyBack || 'offer',
+      idCard: 'policyDetails',
+      submitted: 'enrollStatus',
+      demoIntro: state.previewActive ? 'dashboard' : 'home',
+      dashboard: 'home',
+      invite: 'home',
+      verify: 'invite',
+      payAuth: 'manageCover',
+      payReceipt: 'dashboard',
+      manageCover: 'dashboard',
+      cancelCover: 'manageCover',
+      renewal: 'manageCover',
+      claims: 'dashboard',
+      rewards: 'dashboard',
+      help: 'dashboard',
+      payment: 'dashboard',
+      claim: 'claims',
+      claimEvidence: 'claim',
+      claimSent: 'claims',
+      claimDetail: 'claims',
+      rewardDetail: 'rewards',
+      support: state.supportBack || 'help',
+      supportCase: 'support',
+      supportThread: 'support',
+      inbox: 'dashboard'
+    };
+    if (state.screen === 'dashboard' && state.previewActive) state.previewActive = false;
+    setScreen(back[state.screen] || 'home');
+  }
+
+  function stepBar(step, total, label) {
+    const pct = Math.round((step / total) * 100);
+    return '<div class="step-progress"><div class="step-track"><div class="step-fill" style="width:' + pct + '%"></div></div><span class="step-label">' + esc(label) + '</span></div>';
+  }
+
+  /* ── 1. Full-Bleed Cover Screen ── */
+  function homeScreen() {
+    const isPartner = state.flow === 'partner';
+    return '<div class="cover-wrap">' +
+      '<div class="cover-media">' +
+        '<img class="cover-photo" src="assets/income-protection-cover.jpg" alt="Family protected by Income Protection">' +
+        '<div class="cover-gradient"></div>' +
+        '<div class="cover-pattern"></div>' +
+        '<span class="cover-float-pill pill-tl">' + icon('shield') + ' Illness &amp; Injury</span>' +
+        '<span class="cover-float-pill pill-tr">' + icon('wallet') + ' M-PESA Pay</span>' +
+        '<span class="cover-float-pill pill-bl">' + icon('check') + (isPartner ? ' Partner Verified' : ' Approved Insurer') + '</span>' +
+      '</div>' +
+      '<div class="cover-sheet">' +
+        '<div class="lang-toggle" role="group" aria-label="Language">' +
+          '<button type="button" class="' + (state.lang === 'en' ? 'selected' : '') + '" aria-pressed="' + (state.lang === 'en') + '" onclick="setLang(\'en\')">EN</button>' +
+          '<button type="button" lang="am" class="' + (state.lang === 'am' ? 'selected' : '') + '" aria-pressed="' + (state.lang === 'am') + '" onclick="setLang(\'am\')">አማ</button>' +
+        '</div>' +
+        '<div class="cover-emblem">' + icon('shield') + '</div>' +
+        '<span class="cover-kicker">' + esc(isPartner ? t('home.kickerPartner') : t('home.kicker')) + '</span>' +
+        '<h1>' + esc(t('home.h1')) + '</h1>' +
+        '<p>' + esc(isPartner ? t('home.subPartner') : t('home.sub')) + '</p>' +
+        '<div class="cover-highlights">' +
+          '<div class="cover-hl"><i>' + icon('heart') + '</i><span>' + esc(t('home.hl1')) + '</span></div>' +
+          '<div class="cover-hl"><i>' + icon('wallet') + '</i><span>' + esc(t('home.hl2')) + '</span></div>' +
+          '<div class="cover-hl"><i>' + icon('file') + '</i><span>' + esc(t('home.hl3')) + '</span></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ── 2. Individual Details (No Individual/Partner toggle) ── */
+  function chooseScreen() {
+    return stepBar(1, 3, 'Step 1 of 3') +
+      '<div class="page-heading"><h1>Your details</h1><p>Tell us about yourself to check your cover eligibility.</p></div>' +
+      '<div class="card">' +
+        '<div class="field"><label for="fullName">Full name</label><input id="fullName" autocomplete="name" value="' + esc(state.name) + '" placeholder="As shown on your ID"></div>' +
+        '<div class="field"><label for="mobile">M-PESA mobile number</label><input id="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="07[0-9]{8}" autocomplete="tel" oninput="onMobileInput(this)" value="' + esc(state.phone) + '" placeholder="07•• ••• •••"></div>' +
+        '<div class="field"><label for="occupationTrigger">Occupation</label><div class="occupation-select"><button id="occupationTrigger" type="button" class="select-trigger" aria-haspopup="listbox" aria-expanded="' + state.occupationOpen + '" onclick="toggleOccupationPicker()" onkeydown="handleOccupationKey(event)"><span class="' + (state.occupation ? '' : 'placeholder') + '">' + esc(state.occupation || 'Select your work type') + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>' +
+          (state.occupationOpen ? '<div class="select-menu" role="listbox" aria-label="Occupation" onwheel="scrollOccupationMenu(event)">' + occupations.map((x, i) => '<button type="button" class="select-option ' + (state.occupation === x ? 'selected' : '') + '" role="option" aria-selected="' + (state.occupation === x) + '" onclick="chooseOccupation(' + i + ')">' + esc(x) + '<span class="select-check" aria-hidden="true">' + (state.occupation === x ? '✓' : '') + '</span></button>').join('') + '</div>' : '') +
+        '</div></div>' +
+      '</div>';
+  }
+
+  /* ── 3. Identity Check (Individual Flow only) ── */
+  function identityScreen() {
+    if (state.identityResult === 'referred') {
+      return stepBar(2, 3, 'Step 2 of 3') +
+        '<div class="state-banner warn">' + icon('clock') + '<div><strong>Sent to insurer for review</strong><span>We could not confirm eligibility automatically. We\'ll SMS you within 2 working days.</span></div></div>' +
+        '<div class="card"><div class="card-title">' + icon('file') + 'Review details</div>' +
+          '<div class="plan-row"><span>Reference</span><strong>IP-ELG-2207</strong></div>' +
+          '<div class="plan-row"><span>Reviewed by</span><strong>' + esc(INSURER) + '</strong></div>' +
+          '<div class="plan-row"><span>Document</span><strong>' + esc(state.identityType) + '</strong></div>' +
+          '<div class="plan-row"><span>Decision within</span><strong>2 working days</strong></div>' +
+        '</div>' +
+        '<div class="notice">' + icon('info') + '<span>Nothing has been charged. If approved, you can continue from the SMS link without re-entering your details.</span></div>';
+    }
+    return stepBar(2, 3, 'Step 2 of 3') +
+      '<div class="page-heading"><h1>Identity check</h1><p>Verify your ID to receive your tailored cover offer.</p></div>' +
+      '<div class="card">' +
+        '<div class="field"><label for="identityType">Document</label><select id="identityType" onchange="state.identityType=this.value;render()"><option ' + (state.identityType === 'Fayda ID' ? 'selected' : '') + '>Fayda ID</option><option ' + (state.identityType === 'Other approved ID' ? 'selected' : '') + '>Other approved ID</option></select></div>' +
+        '<div class="field"><label for="identityNumber">' + esc(state.identityType) + ' number</label><input id="identityNumber" value="' + esc(state.identityNumber) + '" placeholder="Enter your ID number" autocomplete="off"></div>' +
+        '<div class="field"><label for="birthDate">Date of birth</label><input id="birthDate" type="date" value="' + esc(state.birthDate) + '"></div>' +
+      '</div>' +
+      (state.eligibleChecked ? '<div class="status-card pending">' + icon('info') + '<div><strong>Details captured</strong><small>Ready to review cover &amp; consent.</small></div></div>' : '<div class="notice">' + icon('info') + '<span>Demo only · no live identity check.</span></div>');
+  }
+
+  /* ── 4. Consent & Cover (Partner lands here directly from Cover) ── */
+  function offerScreen() {
+    const isPartner = state.flow === 'partner';
+    return (isPartner ? '' : stepBar(3, 3, 'Step 3 of 3')) +
+      '<div class="page-heading"><h1>' + (isPartner ? 'Review &amp; consent' : 'Choose your cover') + '</h1><p>Confirm your cover details to continue.</p></div>' +
+      '<div class="policy-hero-card">' +
+        '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>Illness &amp; injury cover</small></div></div><span class="ph-pill">' + (isPartner ? 'Partner' : 'Standard') + '</span></div>' +
+        '<div class="ph-mid"><div><small>M-PESA Insurer</small><strong>Cover summary</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'policyDetails\')">Policy terms ›</button></div>' +
+      '</div>' +
+      '<label class="plan-card ' + (state.planSelected ? 'selected' : '') + '"><input class="plan-radio" type="radio" name="coverPlan" aria-label="Select Income Protection" ' + (state.planSelected ? 'checked' : '') + ' onchange="state.planSelected=this.checked;render()">' +
+        '<div class="plan-top"><span class="plan-icon">' + icon('file') + '</span><div><div class="plan-name">Terms &amp; billing</div><div class="plan-desc">Confirmed before enrollment.</div></div></div>' +
+        '<div class="plan-details">' +
+          '<div class="plan-row"><span>Premium</span><strong>Insurer confirms</strong></div>' +
+          '<div class="plan-row"><span>Benefits</span><strong>Policy terms</strong></div>' +
+          '<div class="plan-row"><span>Waiting period</span><strong>Policy terms</strong></div>' +
+        '</div>' +
+      '</label>';
+  }
+
+  function policyDetailsScreen() {
+    const pkg = getPkg();
+    if (!state.approved && !state.previewActive) {
+      return '<div class="page-heading"><h1>Policy details</h1><p>Review the cover information before sending your request.</p></div>' +
+        '<div class="card"><div class="card-title">' + icon('shield') + 'Income Protection</div>' +
+          '<div class="plan-row"><span>Premium</span><strong>Insurer confirms</strong></div>' +
+          '<div class="plan-row"><span>Benefits and exclusions</span><strong>Policy terms</strong></div>' +
+          '<div class="plan-row"><span>Waiting period</span><strong>Policy terms</strong></div>' +
+        '</div>' +
+        '<div class="notice">' + icon('info') + '<span>The insurer will provide the final price and policy terms before enrollment. Cover starts after approval and payment.</span></div>';
+    }
+    const benefits = COVER_BENEFITS[pkg.id] || COVER_BENEFITS.essential;
+    const policyNo = state.approved ? state.policyNo : 'IP-DEMO-2048';
+    const meta = coverStatusMeta();
+    return '<div class="page-heading"><h1>Policy details</h1><p>Policy ' + esc(policyNo) + ' · ' + esc(INSURER) + '</p></div>' +
+      '<div class="policy-hero-card">' +
+        '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>' + esc(pkg.name) + ' · ' + esc(pkg.members) + '</small></div></div><span class="ph-pill">' + esc(state.approved ? meta.label : 'Sample') + '</span></div>' +
+        '<div class="ph-mid"><div><small>Total cover</small><strong>' + Number(pkg.cover).toLocaleString() + ' ETB</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'idCard\')">ID card ›</button></div>' +
+        '<div class="ph-meta"><span>' + money(pkg.premium) + ' ETB / month</span><span>Next due ' + nextDueLabel() + '</span></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-title">' + icon('shield') + 'Policy overview</div>' +
+        '<div class="plan-row"><span>Policy number</span><strong>' + esc(policyNo) + '</strong></div>' +
+        '<div class="plan-row"><span>Insurer</span><strong>' + esc(INSURER) + '</strong></div>' +
+        '<div class="plan-row"><span>Cover type</span><strong>' + esc(pkg.name) + ' · ' + esc(pkg.members) + '</strong></div>' +
+        '<div class="plan-row"><span>Waiting period</span><strong>' + pkg.waiting + ' days</strong></div>' +
+        '<div class="plan-row"><span>Cover start</span><strong>' + POLICY_START + '</strong></div>' +
+        '<div class="plan-row"><span>Renewal date</span><strong>' + RENEWAL_DATE + '</strong></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-title">' + icon('file') + 'Coverage breakdown</div>' +
+        benefits.map(function (b) {
+          return '<div class="plan-row"><span>' + esc(b[0]) + '</span><strong>' + esc(b[1]) + '</strong></div>';
+        }).join('') +
+      '</div>' +
+      '<div class="status-card">' + icon('check') + '<div><strong>Cover active</strong><small>Contributions are paid automatically from your M-PESA wallet.</small></div></div>';
+  }
+
+  function idCardScreen() {
+    const pkg = getPkg();
+    const policyNo = state.approved ? state.policyNo : 'IP-DEMO-2048';
+    return '<div class="page-heading"><h1>Digital ID card</h1><p>Show this card when you call support or visit a partner hospital.</p></div>' +
+      '<div class="id-card">' +
+        '<div class="id-brand"><span>M-PESA</span><b>' + esc(INSURER) + '</b></div>' +
+        '<div class="id-holder"><strong>Selam Bekele</strong><small>Member since ' + POLICY_START + '</small></div>' +
+        '<div class="id-foot">' +
+          '<div class="id-grid">' +
+            '<div><small>Policy</small><b>' + esc(policyNo) + '</b></div>' +
+            '<div><small>Cover</small><b>' + Number(pkg.cover).toLocaleString() + ' ETB</b></div>' +
+            '<div><small>Valid to</small><b>' + RENEWAL_DATE + '</b></div>' +
+            '<div><small>Status</small><b>' + esc(state.approved ? coverStatusMeta().label : 'Sample') + '</b></div>' +
+          '</div>' +
+          '<img class="id-qr" src="assets/qr-placeholder.svg" alt="Member QR code">' +
+        '</div>' +
+      '</div>' +
+      '<div class="notice">' + icon('info') + '<span>The QR code lets a partner verify your cover. It does not display your claims or medical information.</span></div>' +
+      '<div class="card"><div class="card-title">' + icon('wallet') + 'Use your card</div>' +
+        '<div class="list-row">' + icon('phone') + '<div><strong>Call customer care</strong><small>Quote your policy number · 8484</small></div></div>' +
+        '<div class="list-row">' + icon('shield') + '<div><strong>Partner hospital or garage</strong><small>Open the QR code at the counter</small></div></div>' +
+      '</div>';
+  }
+
+  function shareCard() {
+    const text = 'M-PESA Income Protection · Policy ' + (state.approved ? state.policyNo : 'IP-DEMO-2048') + ' · Cover ' + money(getPkg().cover) + ' ETB';
+    if (navigator.share) {
+      navigator.share({ title: 'M-PESA Income Protection', text: text }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showToast('Card details copied.'); }).catch(function () { showToast(text); });
+      return;
+    }
+    showToast(text);
+  }
+
+  function downloadSummary() {
+    const pkg = getPkg();
+    const policyNo = state.approved ? state.policyNo : 'IP-DEMO-2048';
+    const lines = [
+      'M-PESA Income Protection',
+      'Policy summary',
+      '',
+      'Policy number: ' + policyNo,
+      'Insurer: ' + INSURER,
+      'Package: ' + pkg.name + ' (' + pkg.members + ')',
+      'Total cover: ' + money(pkg.cover) + ' ETB',
+      'Premium: ' + money(pkg.premium) + ' ETB / month',
+      'Waiting period: ' + pkg.waiting + ' days',
+      'Cover start: ' + POLICY_START,
+      'Renewal: ' + RENEWAL_DATE,
+      '',
+      'Coverage breakdown',
+      (COVER_BENEFITS[pkg.id] || COVER_BENEFITS.essential).map(function (b) { return '- ' + b[0] + ': ' + b[1]; }).join('\n'),
+      '',
+      'This summary is issued for information only. The policy wording and the insurer decision prevail.'
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'policy-' + policyNo + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    showToast('Policy summary downloaded.');
+  }
+
+  function demoIntroScreen() {
+    return '<div class="page-heading"><h1>Preview demo cover</h1><p>Walk through a sample Income Protection dashboard.</p></div>' +
+      '<div class="policy-hero-card"><div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>Demo preview · not a live policy</small></div></div><span class="ph-pill">Sample</span></div><div class="ph-mid"><div><small>Policy reference</small><strong>IP-DEMO-2048</strong></div></div></div>' +
+      '<div class="card"><div class="card-title">' + icon('shield') + 'What you can explore</div><p style="font-size:13px;line-height:1.5;color:var(--On-Surface-Low)">See how your active policy card, M-PESA payments, claim tracking timeline, and rewards appear in your protection hub.</p></div>' +
+      '<div class="notice">' + icon('info') + '<span>This is a sample flow. It does not activate cover or make a payment.</span></div>';
+  }
+
+  /* ── 5. Request Submitted (Timeline Style) ── */
+  function submittedScreen() {
+    return '<div class="status-card pending">' + icon('info') + '<div><strong>Request received</strong><small>Waiting for insurer review. Cover is not active yet.</small></div></div>' +
+      '<div class="page-heading"><h1>We’ll update you</h1><p>Track your enrollment progress below.</p></div>' +
+      '<div class="card"><div class="card-title">' + icon('bell') + 'Enrollment timeline</div>' +
+        '<div class="timeline">' +
+          '<div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Consent &amp; request sent</strong><small>Received by M-PESA</small></div></div>' +
+          '<div class="timeline-item"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Insurer eligibility review</strong><small>Pending confirmation</small></div></div>' +
+          '<div class="timeline-item"><div class="timeline-mark"><i></i></div><div class="timeline-copy"><strong>Offer &amp; activation</strong><small>Before first payment</small></div></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ── 6. Dashboard (Ref 1, 3, 4 in Lehulum Red) ── */
+  function dashboardScreen() {
+    return coverTab();
+  }
+
+  function daysToNextPayment() {
+    const due = new Date(nextDueDate());
+    const now = new Date();
+    const days = Math.ceil((due - now) / 86400000);
+    return (isNaN(days) || days < 0) ? 0 : days;
+  }
+
+  function coverTab() {
+    const isLive = state.approved || state.previewActive;
+    const meta = coverStatusMeta();
+    const pkg = getPkg();
+    const policySub = state.approved ? 'Policy ' + state.policyNo : (state.previewActive ? 'Policy IP-DEMO-2048' : 'Application under review');
+    const pillText = state.approved ? (state.coverStatus === 'active' ? 'Active' : meta.label) : (state.previewActive ? 'Active Demo' : 'Pending');
+    const days = daysToNextPayment();
+    const cyclePct = Math.max(6, Math.min(100, Math.round(((30 - Math.min(30, days)) / 30) * 100)));
+    const claimAction = isLive && state.claimDemo === 'rfi';
+    return '<div class="policy-hero-card">' +
+        '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>' + esc(policySub) + '</small></div></div><span class="ph-pill">' + esc(pillText) + '</span></div>' +
+        '<div class="ph-mid"><div><small>' + (isLive ? 'Next premium due' : 'Coverage status') + '</small><strong>' + (isLive ? esc(nextDueLabel()) : 'Awaiting approval') + '</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'policyDetails\')">View Policy ›</button></div>' +
+        '<div class="ph-meta"><span>' + (isLive ? money(pkg.premium) + ' ETB · Monthly' : 'Set by insurer') + '</span><span>Auto-pay ' + (isLive ? 'active' : 'not set') + '</span></div>' +
+        (isLive && state.coverStatus === 'active'
+          ? '<div class="ph-cycle"><span>Payment cycle</span><b>' + days + ' days to next payment</b></div><div class="ph-track"><i style="width:' + cyclePct + '%"></i></div>'
+          : '') +
+      '</div>' +
+      '<div class="quick-grid">' +
+        '<button type="button" class="q-tile" onclick="setScreen(\'claims\')"><i>' + icon('file') + '</i><span>Claims</span>' + (claimAction ? '<span class="q-badge" aria-label="Action needed"></span>' : '') + '</button>' +
+        '<button type="button" class="q-tile" onclick="setScreen(\'payment\')"><i>' + icon('wallet') + '</i><span>Payment</span></button>' +
+        '<button type="button" class="q-tile" onclick="setScreen(\'policyDetails\')"><i>' + icon('shield') + '</i><span>Policy</span></button>' +
+        '<button type="button" class="q-tile" onclick="setScreen(\'rewards\')"><i>' + icon('star') + '</i><span>Rewards</span></button>' +
+      '</div>' +
+      '<div class="sec-row"><b>My protection</b></div>' +
+      '<button type="button" class="dash-action" onclick="setScreen(\'manageCover\')">' +
+        '<span class="choice-icon">' + icon('shield') + '</span>' +
+        '<span style="flex:1;min-width:0"><strong>Manage cover</strong><small>Cover ' + Number(pkg.cover).toLocaleString() + ' ETB · due ' + esc(nextDueLabel().replace(' 2026', '')) + '</small><span class="mini-prog"><i style="width:' + cyclePct + '%"></i></span></span>' +
+        '<span class="chevron">›</span></button>' +
+      '<button type="button" class="dash-action" onclick="setScreen(\'rewards\')">' +
+        '<span class="choice-icon">' + icon('gift') + '</span>' +
+        '<span style="flex:1;min-width:0"><strong>Rewards</strong><small>4 of 6 contributions · 500 MB next</small><span class="mini-prog on-green"><i style="width:67%"></i></span></span>' +
+        '<span class="chevron">›</span></button>' +
+      '<div class="sec-row"><b>Plan ahead</b></div>' +
+      '<button type="button" class="dash-action" onclick="openTracker()">' +
+        '<span class="choice-icon">' + icon('calendar') + '</span>' +
+        '<span style="flex:1;min-width:0"><strong>Bills &amp; premiums</strong><small>Upcoming and overdue premiums and bills</small></span>' +
+        '<span class="chevron">›</span></button>' +
+      '<button type="button" class="dash-action" onclick="openGoals(\'dashboard\')">' +
+        '<span class="choice-icon">' + icon('star') + '</span>' +
+        '<span style="flex:1;min-width:0"><strong>My Goals</strong><small>Set a goal and track your progress</small></span>' +
+        '<span class="chevron">›</span></button>' +
+      '<button type="button" class="dash-action" onclick="openSupport(\'dashboard\')"><span class="choice-icon">' + icon('help') + '</span><span><strong>Need help with your cover?</strong><small>FAQs, cases and customer care</small></span><span class="chevron">›</span></button>';
+  }
+
+  function claimsList() {
+    const list = [];
+    if (state.approved || state.previewActive) {
+      const current = state.claim || { ref: state.claimRef || 'IP-CLM-408219', type: state.claimType || 'Illness', date: state.claimDate || '27 Nov 2026' };
+      list.push({ id: 'current', ref: current.ref, type: current.type, date: current.date, status: claimStatusLabel(), tone: claimStatusTone(), amount: '' });
+    }
+    list.push({ id: 'hist', ref: 'IP-CLM-396447', type: 'Illness', date: '18 Aug 2026', status: 'Paid', tone: 'ok', amount: '12,000.00 ETB' });
+    return list;
+  }
+  function claimStatusLabel() { return ({ rfi: 'Action needed', approved: 'Approved', paid: 'Paid', declined: 'Declined' }[state.claimDemo] || 'Under review'); }
+  function claimStatusTone() { return ({ rfi: 'warn', approved: 'ok', paid: 'ok', declined: 'bad' }[state.claimDemo] || 'info'); }
+  function openClaimDetail(id) {
+    state.claimDetailId = id;
+    if (id === 'current') getClaim();
+    setScreen('claimDetail');
+  }
+  function claimsTab() {
+    if (!state.approved && !state.previewActive) {
+      return '<div class="card"><div class="card-title">' + icon('heart') + 'Claims</div><p style="font-size:13px;line-height:1.5;color:var(--On-Surface-Low)">Claims become available once your cover is approved and active.</p><button class="primary-btn" style="margin-top:14px" disabled>' + esc('Start a claim') + '</button></div>';
+    }
+    const list = claimsList();
+    return '<div class="page-heading"><h1>Claims</h1><p>Track every claim from submission to payout.</p></div>' +
+      list.map(function (c) {
+        return '<button type="button" class="dash-action" onclick="openClaimDetail(\'' + c.id + '\')">' +
+          '<span class="choice-icon">' + icon('file') + '</span>' +
+          '<span><strong>' + esc(c.ref) + ' <span class="pill-soft ' + c.tone + '">' + esc(c.status) + '</span></strong><small>' + esc(c.type) + ' · reported ' + esc(c.date) + (c.amount ? ' · ' + esc(c.amount) : '') + '</small></span>' +
+          '<span class="chevron">›</span>' +
+        '</button>';
+      }).join('') +
+      '<div class="sec-row"><b>Something new?</b></div>' +
+      '<button type="button" class="dash-action" onclick="setScreen(\'claim\')"><span class="choice-icon">' + icon('heart') + '</span><span><strong>Start a claim</strong><small>Illness, accident or other covered event</small></span><span class="chevron">›</span></button>' +
+      '<div class="notice">' + icon('info') + '<span>Claims are reviewed by ' + esc(INSURER) + '. Requests for information pause the decision clock.</span></div>';
+  }
+
+  function rewardsTab() {
+    return '<div class="page-heading"><h1>Rewards</h1><p>Benefits unlocked as you stay protected — the six PRD categories.</p></div>' +
+      REWARDS.map(function (r) {
+        return '<button type="button" class="reward-card btn" onclick="openReward(\'' + r.id + '\')">' +
+          '<span class="reward-icon">' + r.icon + '</span>' +
+          '<span class="reward-body"><span class="reward-title-row"><strong>' + esc(r.title) + '</strong><span class="pill-soft ' + r.tone + '">' + esc(r.status) + '</span></span>' +
+            '<small>' + esc(r.value) + '</small>' +
+            '<span class="reward-meta"><span class="exp">Expiry · ' + esc(r.expiry) + '</span></span></span>' +
+        '</button>';
+      }).join('') +
+      '<div class="notice">' + icon('info') + '<span>Rewards follow eligibility rules and can be reversed if a qualifying contribution is refunded.</span></div>';
+  }
+
+  function helpTab() {
+    return '<div class="page-heading"><h1>Help &amp; FAQs</h1></div>' +
+      '<div class="card">' +
+        '<details class="faq-item"><summary>When does cover start?</summary><p>After insurer approval and your first M-PESA payment.</p></details>' +
+        '<details class="faq-item"><summary>Where do I see my premium?</summary><p>Your final premium is confirmed before enrollment.</p></details>' +
+        '<details class="faq-item"><summary>How do I track a claim?</summary><p>Open the Claims tab for the live timeline, RFI and payout.</p></details>' +
+      '</div>' +
+      '<button type="button" class="dash-action" onclick="openSupport(\'help\')"><span class="choice-icon">' + icon('users') + '</span><span><strong>Customer care</strong><small>Call, message or create a case</small></span><span class="chevron">›</span></button>';
+  }
+
+  function paymentScreen() {
+    return '<div class="page-heading"><h1>M-PESA payment</h1></div>' +
+      '<div class="card"><div class="card-title">' + icon('wallet') + 'Contribution</div>' +
+        '<div class="list-row"><div><strong>Amount</strong></div><b>' + (state.approved ? '150.00 ETB' : 'Waiting for quote') + '</b></div>' +
+        '<div class="list-row"><div><strong>Frequency</strong></div><b>' + (state.approved ? 'Monthly' : 'Not set') + '</b></div>' +
+        '<div class="list-row"><div><strong>Wallet</strong></div><b>M-PESA on file</b></div>' +
+      '</div>' +
+      '<div class="consent-panel"><label class="term-row"><input type="checkbox" ' + (state.recurring ? 'checked' : '') + ' onchange="state.recurring=this.checked;render()"><span>Enable automatic recurring M-PESA payment</span></label></div>' +
+      '<div class="notice">' + icon('info') + '<span>' + (state.approved ? 'Recurring payment is active from your M-PESA wallet.' : 'Payment starts only after insurer approval.') + '</span></div>';
+  }
+
+  function claimScreen() {
+    return '<div class="page-heading"><h1>Start a claim</h1><p>Tell us what happened to submit your claim.</p></div>' +
+      '<div class="card">' +
+        '<div class="field"><label for="claimType">What happened?</label><select id="claimType"><option value="">Select an event</option><option>Illness</option><option>Accident</option><option>Other covered event</option></select></div>' +
+        '<div class="field"><label for="claimDate">When did it happen?</label><input id="claimDate" type="date"></div>' +
+        '<div class="field"><label for="claimDetails">Tell us a little more</label><textarea id="claimDetails" placeholder="Describe how this affected your ability to work"></textarea></div>' +
+        '<div class="field"><label for="claimFile">Supporting document (optional)</label><input class="claim-file" id="claimFile" type="file" accept="image/*,.pdf" onchange="state.claimFile=this.files&&this.files[0]&&this.files[0].name"><small class="field-hint">Files stay on this device in this UI prototype.</small></div>' +
+      '</div>';
+  }
+
+  function claimSentScreen() {
+    const c = getClaim();
+    return '<div class="status-card pending">' + icon('info') + '<div><strong>Claim received</strong><small>Sent to ' + esc(INSURER) + ' · reference ' + esc(c.ref) + '</small></div></div>' +
+      '<div class="card"><div class="card-title">' + icon('file') + 'Reference ' + esc(c.ref) + '</div>' +
+        '<div class="timeline">' +
+          '<div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Claim submitted</strong><small>Evidence attached</small></div></div>' +
+          '<div class="timeline-item"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Insurer review</strong><small>Up to 5 working days</small></div></div>' +
+          '<div class="timeline-item"><div class="timeline-mark"><i></i></div><div class="timeline-copy"><strong>Decision and payout</strong><small>Paid to your M-PESA wallet</small></div></div>' +
+        '</div>' +
+        '<div class="button-note" style="text-align:left;margin-top:8px">We will send an SMS when the insurer reviews your evidence.</div>' +
+      '</div>' +
+      '<button type="button" class="dash-action" onclick="state.claimDetailId=\'current\';setScreen(\'claimDetail\')"><span class="choice-icon">' + icon('clock') + '</span><span><strong>Track claim</strong><small>Timeline, requests for information, decision and payout</small></span><span class="chevron">›</span></button>';
+  }
+
+  /* ── 12. M-PESA PIN authorisation (FR-8) ── */
+  function keyBtn(n) { return '<button type="button" class="key" onclick="pressPin(\'' + n + '\')">' + n + '</button>'; }
+  function payAuthScreen() {
+    const pkg = getPkg();
+    const dots = [0, 1, 2, 3].map(function (i) {
+      return '<span class="pin-dot ' + (i < state.payPin.length ? 'on ' : '') + (state.payError ? 'err' : '') + '"></span>';
+    }).join('');
+    const err = state.payError === 'insufficient'
+      ? '<div class="state-banner danger">' + icon('alert') + '<div><strong>Insufficient M-PESA balance</strong><span>Your wallet cannot cover ' + money(pkg.premium) + ' ETB. Top up, or change the payment method, then try again.</span>' +
+          '<div class="sb-action"><button type="button" class="ghost-btn" onclick="retryPayment()">Retry</button><button type="button" class="ghost-btn" onclick="changePaymentMethod()">Change payment method</button></div></div></div>'
+      : '';
+    return '<div class="page-heading"><h1>Authorise payment</h1></div>' +
+      err +
+      '<div class="card"><div class="card-title">' + icon('wallet') + 'Payment summary</div>' +
+        '<div class="plan-row"><span>' + esc(pkg.name) + ' package</span><strong>' + money(pkg.premium) + ' ETB</strong></div>' +
+        '<div class="plan-row"><span>Policy reference</span><strong>' + esc(state.policyNo) + '</strong></div>' +
+        '<div class="plan-row"><span>Transaction fee</span><strong>0.00 ETB</strong></div>' +
+        '<div class="plan-row"><span>Wallet</span><strong>0712 345 678 · M-PESA</strong></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-title" style="justify-content:center">' + icon('lock') + 'Enter M-PESA PIN</div>' +
+        '<div class="pin-dots">' + dots + '</div>' +
+        '<div class="keypad">' +
+          [1, 2, 3, 4, 5, 6, 7, 8, 9].map(keyBtn).join('') +
+          '<button type="button" class="key empty"></button>' + keyBtn(0) +
+          '<button type="button" class="key" onclick="pressBackspacePin()" aria-label="Delete">' + icon('close') + '</button>' +
+        '</div>' +
+        '<div class="button-note" style="margin-top:8px">Your PIN is never stored by this prototype.</div>' +
+      '</div>';
+  }
+  function pressPin(d) {
+    if (state.payPin.length >= 4) return;
+    state.payError = '';
+    state.payPin += d;
+    render();
+  }
+  function pressBackspacePin() { state.payPin = state.payPin.slice(0, -1); render(); }
+  function retryPayment() { state.payError = ''; state.payPin = ''; render(); showToast('Try again — nothing was charged.'); }
+  function changePaymentMethod() { state.payError = ''; state.payPin = ''; render(); showToast('Add a second M-PESA wallet in the full product.'); }
+  function submitPayment() {
+    if (state.payPin.length !== 4) { showToast('Enter your 4-digit M-PESA PIN.'); return; }
+    if (state.payDemo) { state.payError = 'insufficient'; state.payPin = ''; render(); return; }
+    state.txnRef = 'Q748201';
+    state.payError = '';
+    state.payPin = '';
+    if (state.coverStatus === 'lapsed') state.coverStatus = 'active';
+    setScreen('payReceipt');
+    showToast('Payment successful · ' + money(getPkg().premium) + ' ETB');
+  }
+
+  /* ── 13. Receipt + reconciliation reference (FR-8, FR-9) ── */
+  function payReceiptScreen() {
+    const pkg = getPkg();
+    return '<div class="receipt-hero">' +
+        '<div class="receipt-check">' + icon('check') + '</div>' +
+        '<h2>Payment successful</h2><p>Thank you for choosing M-PESA</p>' +
+        '<div class="receipt-amt">' + money(pkg.premium) + '<small>ETB</small></div>' +
+        '<span class="pill-soft ok">Auto-pay active</span>' +
+      '</div>' +
+      '<div class="card"><div class="card-title">' + icon('file') + 'Receipt</div>' +
+        '<div class="plan-row"><span>M-PESA transaction ID</span><strong><button type="button" class="copy-inline" onclick="copyTxn()">' + esc(state.txnRef || 'Q748201') + icon('copy') + '</button></strong></div>' +
+        '<div class="plan-row"><span>Policy reference</span><strong>' + esc(state.policyNo) + '</strong></div>' +
+        '<div class="plan-row"><span>Package</span><strong>' + esc(pkg.name) + '</strong></div>' +
+        '<div class="plan-row"><span>Date and time</span><strong>' + esc(stampNow()) + '</strong></div>' +
+        '<div class="plan-row"><span>Payment channel</span><strong>M-PESA · 0712 345 678</strong></div>' +
+        '<div class="plan-row"><span>Next due date</span><strong>' + NEXT_DUE_PAID + '</strong></div>' +
+        '<div class="plan-row"><span>Auto-pay</span><strong>On · monthly</strong></div>' +
+      '</div>' +
+      '<div class="notice">' + icon('info') + '<span>Your contribution is reconciled against policy ' + esc(state.policyNo) + '. Keep the transaction ID for any query.</span></div>';
+  }
+  function copyTxn() {
+    const ref = state.txnRef || 'Q748201';
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ref).catch(function () {}); } catch (e) { /* clipboard unavailable in file:// */ }
+    showToast('Transaction ID ' + ref + ' copied.');
+  }
+
+  /* ── 14. Coverage dashboard + lifecycle (FR-9, FR-10) ── */
+  function coverStatusMeta() {
+    const map = {
+      active: { label: 'Active', tone: 'ok', headline: 'Protected' },
+      grace: { label: 'Grace period', tone: 'warn', headline: 'Grace period' },
+      lapsed: { label: 'Lapsed', tone: 'bad', headline: 'Cover lapsed' },
+      cancelled: { label: 'Cancelled', tone: 'bad', headline: 'Cover cancelled' }
+    };
+    return map[state.coverStatus] || map.active;
+  }
+  function manageCoverScreen() {
+    const pkg = getPkg();
+    const meta = coverStatusMeta();
+    let banner = '';
+    if (state.coverStatus === 'grace') {
+      banner = '<div class="state-banner warn">' + icon('clock') + '<div><strong>Grace period until ' + GRACE_END + '</strong><span>Cover continues, but a claim may be reduced while the premium is unpaid. Pay ' + money(pkg.premium) + ' ETB to keep cover active.</span></div></div>';
+    } else if (state.coverStatus === 'lapsed') {
+      banner = '<div class="state-banner danger">' + icon('alert') + '<div><strong>Cover ended on ' + COVER_END + '</strong><span>No premium was collected during the grace period. Reinstate within 30 days to restore cover without new underwriting.</span></div></div>';
+    } else if (state.coverStatus === 'cancelled') {
+      banner = '<div class="state-banner danger">' + icon('close') + '<div><strong>Cover cancelled</strong><span>Cancelled 28 Nov 2026. No further premiums are collected and paid contributions are not refunded. Reinstatement is open until 28 Dec 2026.</span></div></div>';
+    }
+    return '<div class="policy-hero-card">' +
+        '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>Policy ' + esc(state.policyNo) + '</small></div></div><span class="ph-pill">' + esc(meta.label) + '</span></div>' +
+        '<div class="ph-mid"><div><small>Sum assured</small><strong>' + money(pkg.cover) + ' ETB</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'payAuth\')">Pay premium ›</button></div>' +
+        '<div class="ph-meta"><span>' + money(pkg.premium) + ' ETB / month</span><span>Next due ' + nextDueLabel() + '</span></div>' +
+      '</div>' +
+      banner +
+      '<div class="card"><div class="card-title">' + icon('calendar') + 'Premium and next due</div>' +
+        '<div class="plan-row"><span>Next due date</span><strong>' + nextDueLabel() + ' · ' + nextDueNote() + '</strong></div>' +
+        '<div class="plan-row"><span>Premium</span><strong>' + money(pkg.premium) + ' ETB / month</strong></div>' +
+        '<div class="plan-row"><span>Auto-pay</span><strong>' + (state.coverStatus === 'cancelled' ? 'Stopped' : (state.coverStatus === 'lapsed' ? 'Failed · not collected' : 'On · M-PESA wallet')) + '</strong></div>' +
+        '<div class="plan-row"><span>Cover start</span><strong>' + POLICY_START + '</strong></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-title">' + icon('file') + 'Payment history</div>' +
+        PAYMENTS.map(function (p) {
+          return '<div class="plan-row"><span>' + p.date + ' · ' + p.ref + '</span><strong>' + p.amount + ' ETB · <span style="color:var(--Success)">' + p.status + '</span></strong></div>';
+        }).join('') +
+        '<div class="button-note" style="text-align:left;margin-top:8px">Status as at ' + esc(stampNow()) + ' · source: ' + esc(INSURER) + '</div>' +
+      '</div>' +
+      '<div class="sec-row"><b>Manage cover</b></div>' +
+      '<button type="button" class="dash-action" onclick="setScreen(\'payAuth\')"><span class="choice-icon">' + icon('wallet') + '</span><span><strong>Pay premium</strong><small>Authorise with your M-PESA PIN</small></span><span class="chevron">›</span></button>' +
+      '<button type="button" class="dash-action" onclick="showToast(\'Payment method change is not part of this prototype.\')"><span class="choice-icon">' + icon('wallet') + '</span><span><strong>Change payment method</strong><small>Update the wallet used for auto-pay</small></span><span class="chevron">›</span></button>' +
+      '<button type="button" class="dash-action" onclick="setScreen(\'renewal\')"><span class="choice-icon">' + icon('refresh') + '</span><span><strong>Renew cover</strong><small>Next renewal ' + RENEWAL_DATE + '</small></span><span class="chevron">›</span></button>' +
+      '<button type="button" class="dash-action" onclick="setScreen(\'idCard\')"><span class="choice-icon">' + icon('user') + '</span><span><strong>Digital ID card</strong><small>Show your cover at a partner</small></span><span class="chevron">›</span></button>' +
+      (state.coverStatus === 'cancelled' || state.coverStatus === 'lapsed'
+        ? '<button type="button" class="dash-action" onclick="setScreen(\'renewal\')"><span class="choice-icon">' + icon('shield') + '</span><span><strong>Reinstate cover</strong><small>Restore protection without new underwriting</small></span><span class="chevron">›</span></button>'
+        : '<button type="button" class="dash-action" onclick="setScreen(\'cancelCover\')"><span class="choice-icon">' + icon('close') + '</span><span><strong>Cancel cover</strong><small>Ends cover · no refund of paid contributions</small></span><span class="chevron">›</span></button>');
+  }
+
+  /* ── 15. Cancellation request (FR-10) ── */
+  function cancelCoverScreen() {
+    const reasons = ['Too expensive', 'No longer needed', 'Claims experience', 'Other'];
+    return '<div class="page-heading"><h1>Cancel cover</h1><p>Tell us why — it helps the insurer improve the product.</p></div>' +
+      '<div class="card"><div class="card-title">' + icon('file') + 'Reason for cancelling</div>' +
+        reasons.map(function (r) {
+          return '<label class="term-row" style="padding:10px 0;border-bottom:1px solid #F0F0F2"><input type="radio" name="cancelReason" ' + (state.cancelReason === r ? 'checked' : '') + ' onchange="state.cancelReason=\'' + r + '\';render()"><span>' + esc(r) + '</span></label>';
+        }).join('') +
+      '</div>' +
+      '<div class="state-banner danger">' + icon('alert') + '<div><strong>What happens when you cancel</strong><span>Cover ends on the date of your request. Contributions already paid are not refunded. You can reinstate within 30 days if no claim has been made.</span></div></div>' +
+      '<div class="card"><div class="card-title">' + icon('clock') + 'Key dates</div>' +
+        '<div class="plan-row"><span>Cover ends</span><strong>Today</strong></div>' +
+        '<div class="plan-row"><span>Last premium collected</span><strong>15 Nov 2026</strong></div>' +
+        '<div class="plan-row"><span>Reinstatement window</span><strong>30 days</strong></div>' +
+      '</div>' +
+      '<div class="notice">' + icon('info') + '<span>If you cancel by mistake, contact support within 30 days — reinstatement does not need new underwriting.</span></div>';
+  }
+  function confirmCancel() {
+    if (!state.cancelReason) { showToast('Select a reason to continue.'); return; }
+    state.coverStatus = 'cancelled';
+    setScreen('manageCover');
+    showToast('Cover cancelled · confirmation sent by SMS.');
+  }
+
+  /* ── 16. Renewal confirmation (FR-10) ── */
+  function renewalScreen() {
+    const pkg = getPkg(state.renewPkg);
+    return '<div class="page-heading"><h1>' + (state.coverStatus === 'lapsed' || state.coverStatus === 'cancelled' ? 'Reinstate cover' : 'Renew cover') + '</h1><p>Confirm your renewal before ' + RENEWAL_DATE + '.</p></div>' +
+      '<div class="card"><div class="card-title">' + icon('calendar') + 'Renewal summary</div>' +
+        '<div class="plan-row"><span>Renewal date</span><strong>' + RENEWAL_DATE + '</strong></div>' +
+        '<div class="plan-row"><span>Current premium</span><strong>' + money(getPkg().premium) + ' ETB / month</strong></div>' +
+        '<div class="plan-row"><span>Current package</span><strong>' + esc(getPkg().name) + '</strong></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-title">' + icon('shield') + 'Keep or change package</div>' +
+        '<div class="field"><label for="renewPkg">Package for the next term</label><select id="renewPkg" onchange="state.renewPkg=this.value;render()">' +
+          PACKAGES.map(function (p) {
+            return '<option value="' + p.id + '" ' + (state.renewPkg === p.id ? 'selected' : '') + '>' + esc(p.name) + ' · ' + money(p.premium) + ' ETB/mo · ' + money(p.cover) + ' ETB cover</option>';
+          }).join('') +
+        '</select></div>' +
+        '<div class="plan-row" style="margin-top:10px"><span>New monthly premium</span><strong>' + money(pkg.premium) + ' ETB</strong></div>' +
+        '<div class="plan-row"><span>Waiting period</span><strong>' + pkg.waiting + ' days</strong></div>' +
+      '</div>' +
+      '<div class="state-banner warn">' + icon('info') + '<div><strong>If you do not renew</strong><span>Cover continues for a 30-day grace period. After that the policy lapses and claims are no longer payable until cover is reinstated.</span></div></div>';
+  }
+  function escapeless(v) { return String(v == null ? '' : v); }
+  function confirmRenewal() {
+    state.pkg = state.renewPkg;
+    state.coverStatus = 'active';
+    setScreen('manageCover');
+    showToast('Renewal confirmed for ' + RENEWAL_DATE + '.');
+  }
+
+  /* ── 17. Required evidence per claim type (FR-11) ── */
+  function claimEvidenceType() { return state.claimType || ($('claimType') ? $('claimType').value : '') || 'Illness'; }
+  function evidenceRules() {
+    const type = claimEvidenceType();
+    return EVIDENCE_RULES.map(function (r) {
+      return { id: r.id, label: r.label, hint: r.hint, required: r.id === 'police' ? type === 'Accident' : r.required };
+    });
+  }
+  function evidenceComplete() {
+    return evidenceRules().filter(function (r) { return r.required && !state.claimEvidence[r.id]; }).length === 0;
+  }
+  function claimEvidenceScreen() {
+    const rules = evidenceRules();
+    const required = rules.filter(function (r) { return r.required; });
+    const done = required.filter(function (r) { return state.claimEvidence[r.id]; }).length;
+    const pct = required.length ? Math.round((done / required.length) * 100) : 0;
+    return '<div class="page-heading"><h1>Required evidence</h1><p>' + esc(claimEvidenceType()) + ' claim · attach each required document to continue.</p></div>' +
+      '<div class="card"><div class="card-title">' + icon('file') + 'Evidence checklist</div>' +
+        rules.map(function (r) {
+          const attached = !!state.claimEvidence[r.id];
+          return '<div class="check-row ' + (attached ? 'attached' : '') + '">' +
+            '<span class="chk-ic">' + icon(attached ? 'check' : 'file') + '</span>' +
+            '<div class="chk-copy"><strong>' + esc(r.label) + (r.required ? '' : ' <span class="pill-soft">Optional</span>') + '</strong><small>' + (attached ? esc(state.claimEvidence[r.id]) : esc(r.hint)) + '</small></div>' +
+            '<button type="button" class="upload-btn" onclick="attachEvidence(\'' + r.id + '\')">' + (attached ? 'Attached' : 'Upload') + '</button>' +
+          '</div>';
+        }).join('') +
+        '<div class="meter"><div class="meter-track"><i style="width:' + pct + '%"></i></div><div class="meter-label"><span>' + done + ' of ' + required.length + ' required documents</span><span>' + pct + '%</span></div></div>' +
+      '</div>' +
+      '<div class="notice">' + icon('info') + '<span>Files stay on this device in this UI prototype. In production documents travel through the approved channel to the insurer.</span></div>';
+  }
+  function attachEvidence(id) {
+    if (state.claimEvidence[id]) { delete state.claimEvidence[id]; }
+    else { state.claimEvidence[id] = 'evidence-' + id + '-04dec.pdf'; }
+    render();
+  }
+  function submitClaimEvidence() {
+    if (!evidenceComplete()) { showToast('Attach the required documents first.'); return; }
+    state.claimRef = 'IP-CLM-' + String(Math.floor(100000 + Math.random() * 899999));
+    state.claim = { ref: state.claimRef, type: claimEvidenceType(), date: state.claimDate || '04 Dec 2026', progress: 20,
+      rfi: false, decision: 'pending', benefit: '', reason: '', payout: null };
+    state.claimDemo = 'rfi';
+    setScreen('claimSent');
+  }
+
+  /* ── 18. Claim tracking + RFI + decision + payout (FR-12, FR-13) ── */
+  const HIST_CLAIM = { ref: 'IP-CLM-396447', type: 'Illness', date: '18 Aug 2026', progress: 100, rfi: false,
+    decision: 'approved', benefit: '12,000.00 ETB', reason: 'Income loss of 8 days confirmed by the medical report.',
+    payout: { amount: '12,000.00 ETB', dest: 'M-PESA wallet · 0712 345 678', ref: 'PO-7741203', date: '22 Aug 2026', status: 'Paid' } };
+  function getClaim() {
+    if (!state.claim) {
+      state.claim = { ref: state.claimRef || 'IP-CLM-408219', type: state.claimType || 'Illness', date: '27 Nov 2026',
+        progress: 45, rfi: true, rfiDoc: 'Discharge summary', rfiDue: '06 Dec 2026',
+        decision: 'approved', benefit: '12,000.00 ETB',
+        reason: 'Income loss of 12 days confirmed by the medical report and route log.',
+        payout: { amount: '12,000.00 ETB', dest: 'M-PESA wallet · 0712 345 678', ref: 'PO-7741203', date: '02 Dec 2026', status: 'Paid' } };
+    }
+    return state.claim;
+  }
+  function claimDetailScreen() {
+    const isHist = state.claimDetailId === 'hist';
+    const c = isHist ? HIST_CLAIM : getClaim();
+    const mode = isHist ? 'paid' : state.claimDemo;
+    const progress = mode === 'rfi' ? 45 : mode === 'approved' ? 75 : 100;
+    const statusText = { rfi: 'Action needed', approved: 'Approved', paid: 'Paid', declined: 'Declined' }[mode];
+    const tone = { rfi: 'warn', approved: 'ok', paid: 'ok', declined: 'bad' }[mode];
+    const payoutDate = c.payout ? c.payout.date : '—';
+    const steps = [
+      { t: 'Claim submitted', s: c.date, done: true },
+      { t: 'Evidence received', s: 'All required documents', done: true },
+      { t: 'Insurer review', s: mode === 'rfi' ? 'Paused · information requested' : 'Completed', done: mode !== 'rfi' },
+      { t: 'Decision', s: mode === 'rfi' ? 'Pending' : statusText, done: mode !== 'rfi' },
+      { t: 'Payout', s: mode === 'paid' ? 'Paid ' + payoutDate : 'Not yet', done: mode === 'paid' }
+    ];
+    const docs = [
+      { label: 'National ID copy', status: 'Received', ok: true },
+      { label: 'Medical report or discharge summary', status: mode === 'rfi' && !state.claimRfiReceived ? 'Requested' : 'Received', ok: mode !== 'rfi' || state.claimRfiReceived },
+      { label: 'Evidence of lost income', status: 'Received', ok: true },
+      { label: 'Police report', status: c.type === 'Accident' ? 'Received' : 'Not required', ok: true }
+    ];
+    return '<div class="progress-card">' +
+        '<div class="progress-head"><span class="progress-ic">' + icon('file') + '</span><div><strong style="font-size:15px">Claim ' + esc(c.ref) + '</strong><small style="display:block;font-size:12px;color:var(--On-Surface-Low)">' + esc(c.type) + ' · reported ' + esc(c.date) + '</small></div><span class="pill-soft ' + tone + '" style="margin-left:auto">' + esc(statusText) + '</span></div>' +
+        '<div class="progress-bar-wrap"><div class="progress-bar"><i style="width:' + progress + '%"></i></div><span class="progress-pct">' + progress + '%</span></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-title">' + icon('clock') + 'Claim timeline</div>' +
+        '<div class="timeline">' + steps.map(function (s, i) {
+          return '<div class="timeline-item ' + (s.done ? 'done' : '') + '"><div class="timeline-mark"><i></i>' + (i < steps.length - 1 ? '<b></b>' : '') + '</div><div class="timeline-copy"><strong>' + esc(s.t) + '</strong><small>' + esc(s.s) + '</small></div></div>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<div class="card"><div class="card-title">' + icon('file') + 'Evidence</div>' +
+        docs.map(function (d) {
+          return '<div class="check-row ' + (d.ok ? 'attached' : '') + '"><span class="chk-ic">' + icon(d.ok ? 'check' : 'upload') + '</span><div class="chk-copy"><strong>' + esc(d.label) + '</strong><small>' + esc(d.status) + '</small></div></div>';
+        }).join('') +
+      '</div>' +
+      (mode === 'rfi' && !state.claimRfiReceived
+        ? '<div class="state-banner warn">' + icon('alert') + '<div><strong>Insurer requested a document</strong><span>' + esc(c.rfiDoc || 'Discharge summary') + ' is needed by ' + esc(c.rfiDue || '22 Jan 2027') + '. The decision clock is paused until it arrives.</span></div></div>'
+        : (mode === 'rfi' ? '<div class="state-banner ok">' + icon('check') + '<div><strong>Document received</strong><span>Review resumes within 1 working day.</span></div></div>' : '')) +
+      ((mode === 'approved' || mode === 'paid')
+        ? '<div class="card"><div class="card-title">' + icon('check') + 'Decision</div>' +
+            '<div class="plan-row"><span>Outcome</span><strong style="color:var(--Success)">Approved</strong></div>' +
+            '<div class="plan-row"><span>Benefit approved</span><strong>' + esc(c.benefit || '12,000.00 ETB') + '</strong></div>' +
+            '<div class="plan-row"><span>Reason</span><strong style="max-width:190px">' + esc(c.reason || 'Income loss confirmed by the medical report.') + '</strong></div>' +
+          '</div>' : '') +
+      (mode === 'declined'
+        ? '<div class="state-banner danger">' + icon('alert') + '<div><strong>Claim declined</strong><span>Reason: the medical report does not confirm an incapacity of at least 3 days. You can appeal within 30 days.</span></div></div>' : '') +
+      (mode === 'paid'
+        ? '<div class="card"><div class="card-title">' + icon('wallet') + 'Payout</div>' +
+            '<div class="plan-row"><span>Amount</span><strong>' + esc((c.payout && c.payout.amount) || c.benefit || '12,000.00 ETB') + '</strong></div>' +
+            '<div class="plan-row"><span>Destination</span><strong>M-PESA wallet · 0712 345 678</strong></div>' +
+            '<div class="plan-row"><span>Payout reference</span><strong>' + esc((c.payout && c.payout.ref) || 'PO-7741203') + '</strong></div>' +
+            '<div class="plan-row"><span>Paid on</span><strong>' + esc(payoutDate) + '</strong></div>' +
+            '<div class="plan-row"><span>Status</span><strong style="color:var(--Success)">Paid · reconciled</strong></div>' +
+            '<button type="button" class="small-link" style="margin-top:10px" onclick="openSupport(\'claimDetail\')">Not received?</button>' +
+          '</div>' : '');
+  }
+  function uploadRfi() { state.claimRfiReceived = true; render(); showToast('Document uploaded · insurer notified.'); }
+
+  /* ── 19. Rewards (FR-14, FR-15) ── */
+  function openReward(id) { state.rewardId = id; if (id !== 'welcome' && id !== 'consistency') state.bundleState = 'delivered'; setScreen('rewardDetail'); }
+  function rewardDetailScreen() {
+    const r = REWARDS.filter(function (x) { return x.id === state.rewardId; })[0] || REWARDS[0];
+    const stepLabels = ['Earned', 'Fulfilling', 'Delivered'];
+    const stepper = '<div class="stepper">' + stepLabels.map(function (label, i) {
+      const done = i < r.step;
+      return (i ? '<div class="stepper-line ' + (done ? 'done' : '') + '"></div>' : '') +
+        '<div class="stepper-node ' + (done ? 'done' : '') + '"><i>' + (done ? '✓' : (i + 1)) + '</i><span>' + label + '</span></div>';
+    }).join('') + '</div>';
+    return '<div class="page-heading"><h1>' + esc(r.title) + '</h1><p>' + esc(r.desc) + '</p></div>' +
+      '<div class="card">' +
+        '<div class="reward-title-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong style="font-size:16px">' + esc(r.value) + '</strong><span class="pill-soft ' + r.tone + '">' + esc(r.status) + '</span></div>' +
+        '<div class="plan-row" style="margin-top:10px"><span>Reward type</span><strong>' + esc(r.title) + '</strong></div>' +
+        '<div class="plan-row"><span>Expiry</span><strong>' + esc(r.expiry) + '</strong></div>' +
+        stepper +
+      '</div>' +
+      (r.code
+        ? '<div class="card"><div class="card-title">' + icon('gift') + 'Your code</div>' +
+            '<div class="receipt-mini"><div class="receipt-mini-head"><span>' + (r.id === 'referral' ? 'Share this code' : 'Promo code') + '</span><span class="ver-tag">' + esc(r.code) + '</span></div>' +
+              '<div class="rm-row"><span>' + (r.id === 'referral' ? 'Activated referrals' : 'Redeem at') + '</span><b>' + (r.id === 'referral' ? '1 of 3' : 'Partner garages') + '</b></div>' +
+            '</div>' +
+            '<button type="button" class="small-link" style="margin-top:8px" onclick="showToast(\'Code ' + esc(r.code) + ' copied.\')">Copy code</button>' +
+          '</div>' : '') +
+      (r.bundle
+        ? '<div class="card"><div class="card-title">' + icon('gift') + 'Bundle delivery</div>' +
+            '<div class="plan-row"><span>MSISDN</span><strong>0712 345 678</strong></div>' +
+            '<div class="plan-row"><span>Bundle</span><strong>' + (r.id === 'welcome' ? '500 MB data · 30 days' : '100 min voice · 30 days') + '</strong></div>' +
+            '<div class="plan-row"><span>Delivery reference</span><strong>BD-99120</strong></div>' +
+            '<div class="plan-row"><span>Delivery status</span><strong style="color:' + (state.bundleState === 'delivered' ? 'var(--Success)' : '#9B1C22') + '">' + (state.bundleState === 'delivered' ? 'Delivered' : 'Failed · retry available') + '</strong></div>' +
+            (state.bundleState === 'failed' ? '<div class="sb-action"><button type="button" class="ghost-btn" onclick="retryBundle()">Retry delivery</button><button type="button" class="ghost-btn" onclick="openSupport(\'rewardDetail\')">Not received?</button></div>' : '') +
+          '</div>'
+        : '') +
+      (r.id === 'goal'
+        ? '<button type="button" class="dash-action" onclick="openGoals(\'rewardDetail\')"><span class="choice-icon">' + icon('star') + '</span><span><strong>Set a personal goal</strong><small>Track progress towards what you are saving for</small></span><span class="chevron">›</span></button>'
+        : '') +
+      '<div class="card"><div class="card-title">' + icon('file') + 'Terms</div>' +
+        '<p style="font-size:12.5px;line-height:1.5;color:var(--On-Surface-Low)">Rewards are subject to the insurer\'s eligibility rules. A reward can be reversed if the qualifying contribution is refunded or the policy is cancelled within the qualifying period. Bundles are sent to the M-PESA registered number.</p>' +
+      '</div>' +
+      '<button type="button" class="small-link" onclick="openSupport(\'rewardDetail\')">Not received? Contact support</button>';
+  }
+  function retryBundle() { state.bundleState = 'delivered'; render(); showToast('Bundle re-sent · delivery ref BD-99121.'); }
+
+  /* ── 20. Support home, case creation, thread (FR-18) ── */
+  function openSupport(from) { state.supportBack = from || 'help'; setScreen('support'); }
+  function startCase(topic) { state.supportTopic = topic; state.supportDesc = ''; state.supportFile = ''; setScreen('supportCase'); }
+  function caseRow(c) {
+    return '<button type="button" class="dash-action" onclick="openCase(\'' + c.ref + '\')"><span class="choice-icon">' + icon('file') + '</span><span><strong>' + esc(c.ref) + ' · ' + esc(c.topic) + '</strong><small>' + esc(c.status) + ' · ' + esc(c.owner) + '</small></span><span class="chevron">›</span></button>';
+  }
+  function supportScreen() {
+    const topics = [
+      { t: 'Claim', icon: 'file', s: 'Evidence and payout' },
+      { t: 'Payment', icon: 'wallet', s: 'Premium and auto-pay' },
+      { t: 'Cover', icon: 'shield', s: 'Status, renewal, cancel' },
+      { t: 'Complaint', icon: 'alert', s: 'Raise and escalate' }
+    ];
+    return '<div class="page-heading"><h1>Get help</h1><p>Talk to M-PESA Care or the insurer. Every case gets a reference, an owner and a service level.</p></div>' +
+      '<div class="topic-grid">' + topics.map(function (x) {
+        return '<button type="button" class="topic-tile" onclick="startCase(\'' + x.t + '\')"><i>' + icon(x.icon) + '</i><strong>' + esc(x.t) + '</strong><small>' + esc(x.s) + '</small></button>';
+      }).join('') + '</div>' +
+      '<div class="sec-row"><b>Your cases</b><button type="button" onclick="startCase(\'Complaint\')">New</button></div>' +
+      state.cases.map(caseRow).join('') +
+      '<div class="sec-row"><b>FAQs</b></div>' +
+      '<div class="card">' +
+        '<details class="faq-item"><summary>When does cover start?</summary><p>After the insurer confirms enrollment and your first M-PESA premium is collected.</p></details>' +
+        '<details class="faq-item"><summary>What documents does a claim need?</summary><p>Your ID, a medical report or discharge summary, and evidence of lost income. Accidents also need a police report.</p></details>' +
+        '<details class="faq-item"><summary>What happens if I miss a premium?</summary><p>Cover continues for a 30-day grace period. After that the policy lapses and you have 30 days to reinstate.</p></details>' +
+        '<details class="faq-item"><summary>How do I complain?</summary><p>Create a Complaint case here. It is escalated to the insurer within one working day and you keep the same case reference.</p></details>' +
+      '</div>' +
+      '<button type="button" class="dash-action" onclick="showToast(\'Call centre: 8484 · 8am–8pm, 7 days.\')"><span class="choice-icon">' + icon('phone') + '</span><span><strong>Call M-PESA Care</strong><small>8484 · toll free · 8am–8pm</small></span><span class="chevron">›</span></button>' +
+      '<button type="button" class="dash-action" onclick="startCase(\'Complaint\')"><span class="choice-icon">' + icon('send') + '</span><span><strong>Create a case</strong><small>Claim, payment, cover or complaint</small></span><span class="chevron">›</span></button>';
+  }
+  function supportCaseScreen() {
+    const topics = ['Claim', 'Payment', 'Cover', 'Complaint'];
+    return '<div class="page-heading"><h1>Create a case</h1><p>Describe the issue. You will get a case reference immediately.</p></div>' +
+      '<div class="card">' +
+        '<div class="field"><label for="caseTopic">Topic</label><select id="caseTopic" onchange="state.supportTopic=this.value">' + topics.map(function (t) {
+          return '<option ' + (state.supportTopic === t ? 'selected' : '') + '>' + esc(t) + '</option>';
+        }).join('') + '</select></div>' +
+        '<div class="field"><label for="caseDesc">What happened?</label><textarea id="caseDesc" placeholder="Tell us what you need help with">' + esc(state.supportDesc) + '</textarea></div>' +
+        '<div class="field"><label for="caseFile">Attachment (optional)</label><input class="claim-file" id="caseFile" type="file" accept="image/*,.pdf" onchange="state.supportFile=this.files&&this.files[0]&&this.files[0].name"><small class="field-hint">Screenshots and receipts help us resolve faster.</small></div>' +
+      '</div>' +
+      '<div class="notice">' + icon('clock') + '<span>Typical first response: 4 working hours. Complaints are escalated to the insurer within one working day.</span></div>';
+  }
+  function createCase() {
+    state.supportTopic = ($('caseTopic') || {}).value || state.supportTopic;
+    state.supportDesc = (($('caseDesc') || {}).value || state.supportDesc || '').trim();
+    if (!state.supportDesc) { showToast('Describe what you need help with.'); return; }
+    const ref = 'IP-CASE-' + String(Math.floor(1000 + Math.random() * 8999));
+    state.cases.unshift({ ref: ref, topic: state.supportTopic, status: 'Open', owner: 'M-PESA Care · queue', sla: 'Response within 4 hours', desc: state.supportDesc,
+      messages: [{ who: 'member', text: state.supportDesc, when: 'Just now' }] });
+    state.supportCaseRef = ref;
+    state.supportDesc = '';
+    state.supportFile = '';
+    setScreen('supportThread');
+    showToast('Case ' + ref + ' created.');
+  }
+  function currentCase() {
+    const inThread = state.cases.filter(function (c) { return c.ref === state.supportCaseRef; })[0];
+    return inThread || state.cases[0] || null;
+  }
+  function supportThreadScreen() {
+    const c = currentCase();
+    if (!c) {
+      return '<div class="state-banner info">' + icon('info') + '<div><strong>No case selected</strong><span>Create a case from the support home.</span></div></div>';
+    }
+    return '<div class="card"><div class="card-title" style="justify-content:space-between">' + icon('file') + esc(c.ref) + '<span class="pill-soft ' + (c.status === 'Open' ? 'warn' : (c.status === 'Escalated' ? 'bad' : 'ok')) + '">' + esc(c.status) + '</span></div>' +
+        '<div class="plan-row"><span>Topic</span><strong>' + esc(c.topic) + '</strong></div>' +
+        '<div class="plan-row"><span>Owner</span><strong>' + esc(c.owner) + '</strong></div>' +
+        '<div class="plan-row"><span>Service level</span><strong>' + esc(c.sla) + '</strong></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-title">' + icon('users') + 'Conversation</div>' +
+        '<div class="thread">' + c.messages.map(function (m) {
+          return '<div class="msg ' + m.who + '"><span class="who">' + (m.who === 'member' ? 'You' : 'M-PESA Care') + '</span>' + esc(m.text) + '<span class="when">' + esc(m.when) + '</span></div>';
+        }).join('') + '</div>' +
+        '<div class="reply-row"><input id="replyInput" placeholder="Write a reply" value="' + esc(state.replyText) + '" oninput="state.replyText=this.value" onkeydown="if(event.key===\'Enter\')sendReply()"><button type="button" class="reply-send" onclick="sendReply()" aria-label="Send reply">' + icon('send') + '</button></div>' +
+      '</div>' +
+      '<div class="sb-action" style="padding:0 2px"><button type="button" class="ghost-btn" onclick="escalateCase()">Escalate</button><button type="button" class="ghost-btn" onclick="showToast(\'Callback requested — an agent will call 0712 345 678.\')">Request callback</button></div>';
+  }
+  function sendReply() {
+    const c = currentCase();
+    const text = (state.replyText || (($('replyInput') || {}).value || '')).trim();
+    if (!c || !text) { showToast('Write a message first.'); return; }
+    c.messages.push({ who: 'member', text: text, when: 'Just now' });
+    state.replyText = '';
+    render();
+    showToast('Reply sent.');
+  }
+  function escalateCase() {
+    const c = currentCase();
+    if (!c) return;
+    c.status = 'Escalated';
+    c.owner = 'Nyala Insurance · Complaints desk';
+    c.sla = 'Response within 1 working day';
+    state.escalated = true;
+    render();
+    showToast('Case escalated to the insurer.');
+  }
+  function openCase(ref) { state.supportCaseRef = ref; setScreen('supportThread'); }
+
+  /* ── 21. Insurance notification centre (FR-17) ── */
+  function unreadCount() { return INBOX.filter(function (i) { return !state.inboxRead[i.id]; }).length; }
+  function inboxScreen() {
+    const filters = [['all', 'All'], ['payments', 'Payments'], ['claims', 'Claims'], ['rewards', 'Rewards'], ['cover', 'Cover']];
+    const items = INBOX.filter(function (i) { return state.inboxFilter === 'all' || i.cat === state.inboxFilter; });
+    const unread = unreadCount();
+    return '<div class="page-heading"><h1>Inbox</h1><p>' + (unread ? unread + ' unread update' + (unread > 1 ? 's' : '') : 'You are up to date') + ' · App, SMS and USSD events in one place.</p></div>' +
+      '<div class="chips">' + filters.map(function (f) {
+        return '<button type="button" class="chip ' + (state.inboxFilter === f[0] ? 'selected' : '') + '" onclick="state.inboxFilter=\'' + f[0] + '\';render()">' + f[1] + '</button>';
+      }).join('') + '</div>' +
+      items.map(function (i) {
+        const read = !!state.inboxRead[i.id];
+        const ic = i.cat === 'payments' ? 'wallet' : (i.cat === 'claims' ? 'file' : (i.cat === 'rewards' ? 'gift' : 'shield'));
+        return '<button type="button" class="inbox-item ' + (read ? '' : 'unread') + '" onclick="openInboxItem(\'' + i.id + '\')">' +
+          '<span class="inbox-ic">' + icon(ic) + '</span>' +
+          '<span class="inbox-copy"><strong>' + esc(i.title) + '</strong><small>' + esc(i.body) + '</small>' +
+            '<span class="inbox-meta"><span class="tag ' + i.tag + '">' + esc(i.channel) + '</span><span class="inbox-date">' + esc(i.time) + '</span></span></span>' +
+          (read ? '' : '<span class="unread-dot"></span>') +
+        '</button>';
+      }).join('') +
+      (items.length ? '' : '<div class="state-banner info">' + icon('bell') + '<div><strong>Nothing here yet</strong><span>Updates for this filter appear as they happen.</span></div></div>');
+  }
+  function openInboxItem(id) {
+    const item = INBOX.filter(function (i) { return i.id === id; })[0];
+    if (!item) return;
+    state.inboxRead[id] = true;
+    if (item.screen === 'rewardDetail') state.rewardId = 'welcome';
+    if (item.screen === 'claimDetail') state.claimDetailId = 'current';
+    setScreen(item.screen);
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     PARITY DATA — inline constants only (no network, no storage)
+     ══════════════════════════════════════════════════════════════ */
+  const PACKAGES = [
+    { id: 'essential', name: 'Essential', premium: 150, cover: 50000, waiting: 14, members: 'Individual member',
+      bullets: ['50,000 ETB sum assured', '14-day waiting period', 'Illness and accident cover', 'Monthly benefit paid to your M-PESA wallet'] },
+    { id: 'plus', name: 'Plus', premium: 300, cover: 120000, waiting: 7, members: 'Individual member', tag: 'Most chosen',
+      bullets: ['120,000 ETB sum assured', '7-day waiting period', 'Illness and accident cover', 'Priority claim review'] },
+    { id: 'family', name: 'Family', premium: 450, cover: 200000, waiting: 14, members: 'Member + spouse + 3 children',
+      bullets: ['200,000 ETB sum assured', '14-day waiting period', 'Covers member, spouse and 3 children', 'Family claim support'] }
+  ];
+  const COVER_BENEFITS = {
+    essential: [
+      ['Weekly income benefit', '40% of daily earnings · up to 30 days'],
+      ['Hospital daily allowance', '500 ETB / day · max 30 days'],
+      ['Accidental death & disability', '50,000 ETB'],
+      ['Tele-consultation', '2 sessions / year']
+    ],
+    plus: [
+      ['Weekly income benefit', '60% of daily earnings · up to 45 days'],
+      ['Hospital daily allowance', '900 ETB / day · max 45 days'],
+      ['Accidental death & disability', '120,000 ETB'],
+      ['Rehabilitation support', '10,000 ETB once']
+    ],
+    family: [
+      ['Weekly income benefit', '50% of daily earnings · up to 30 days'],
+      ['Covered lives', 'Member + spouse + 3 children'],
+      ['Accidental death & disability', '200,000 ETB'],
+      ['Maternal support', '5,000 ETB once']
+    ]
+  };
+  const ASSOCIATION = 'Addis Ride-Hailing Drivers Association';
+  const INSURER = 'Nyala Insurance S.C.';
+  const ENROLL_POLICY = 'IP-2026-8492';
+  const NEXT_DUE = '15 Dec 2026';
+  const NEXT_DUE_PAID = '15 Jan 2027';
+  const COVER_START = '04 Dec 2026';
+  const POLICY_START = '12 Mar 2026';
+  const COVER_END = '15 Nov 2026';
+  const GRACE_END = '14 Dec 2026';
+  const RENEWAL_DATE = '15 Dec 2027';
+
+  const PAYMENTS = [
+    { date: '15 Nov 2026', amount: '150.00', ref: 'Q732118', status: 'Paid' },
+    { date: '15 Oct 2026', amount: '150.00', ref: 'Q718440', status: 'Paid' },
+    { date: '15 Sep 2026', amount: '150.00', ref: 'Q704912', status: 'Paid' },
+    { date: '15 Aug 2026', amount: '150.00', ref: 'Q691305', status: 'Paid' }
+  ];
+
+  const EVIDENCE_RULES = [
+    { id: 'id', label: 'National ID copy', required: true, hint: 'Front and back, or your Fayda ID.' },
+    { id: 'medical', label: 'Medical report or discharge summary', required: true, hint: 'Must show the dates you could not work.' },
+    { id: 'income', label: 'Evidence of lost income', required: true, hint: 'Payslip, route log or association letter.' },
+    { id: 'police', label: 'Police report', required: false, hint: 'Required for accidents only.' }
+  ];
+
+  const REWARDS = [
+    { id: 'welcome', icon: '✦', title: 'Welcome benefit', tone: 'ok', status: 'Fulfilled', value: '500 MB data bundle', expiry: 'Expired after 30 days', step: 3,
+      desc: 'Small data bundle sent after your first premium is collected.', bundle: true },
+    { id: 'consistency', icon: '↗', title: 'Consistency milestone', tone: 'warn', status: 'In progress · 4/6', value: '500 MB data bundle', expiry: '30 Jun 2027', step: 1,
+      desc: 'Six on-time contributions unlock a data gift.', bundle: true },
+    { id: 'renewal', icon: '⟳', title: 'Renewal recognition', tone: 'info', status: 'Available on renewal', value: 'Partner voucher', expiry: 'On renewal', step: 0,
+      desc: 'Voucher from an approved partner after your first eligible renewal.' },
+    { id: 'referral', icon: '⇪', title: 'Referral reward', tone: 'ok', status: '1 activated referral', value: 'Share code SELAM-IP24', expiry: '31 Mar 2027', step: 2,
+      desc: 'Reward after a referred customer completes valid enrollment and activation.', code: 'SELAM-IP24' },
+    { id: 'occupation', icon: '⌖', title: 'Occupation-based offer', tone: 'info', status: 'Available', value: 'Vehicle service 15% · DRIVE15', expiry: '31 Mar 2027', step: 2,
+      desc: 'Partner offer for transport and delivery workers.', code: 'DRIVE15' },
+    { id: 'goal', icon: '◎', title: 'Financial-goal reward', tone: 'warn', status: 'M-PESA usage 18/20', value: 'Credit-limit review', expiry: '31 Jan 2027', step: 1,
+      desc: 'Use M-PESA on 20 days to unlock a credit-limit review.' }
+  ];
+
+  const INBOX = [
+    { id: 'n1', cat: 'payments', title: 'Premium received', body: '150.00 ETB received for your Income Protection policy · M-PESA ref Q748201.', time: 'Today · 10:42', channel: 'App', tag: 'app', screen: 'payReceipt' },
+    { id: 'n2', cat: 'claims', title: 'Insurer needs a document', body: 'Claim IP-CLM-408219 · upload your discharge summary by 06 Dec 2026.', time: 'Today · 09:15', channel: 'SMS', tag: 'sms', screen: 'claimDetail' },
+    { id: 'n3', cat: 'rewards', title: 'Your data bundle was delivered', body: '500 MB welcome bundle sent to 0712 345 678. Delivery ref BD-99120.', time: 'Yesterday', channel: 'App', tag: 'app', screen: 'rewardDetail' },
+    { id: 'n4', cat: 'cover', title: 'Next premium due in 11 days', body: '150.00 ETB will auto-pay from your M-PESA wallet on 15 Dec 2026.', time: 'Yesterday', channel: 'USSD', tag: 'ussd', screen: 'payAuth' },
+    { id: 'n5', cat: 'payments', title: 'Auto-pay mandate active', body: 'Monthly contributions will be collected from your M-PESA wallet.', time: '04 Dec', channel: 'App', tag: 'app', screen: 'manageCover' },
+    { id: 'n6', cat: 'cover', title: 'Enrollment confirmed', body: 'Your Income Protection policy is active. Next premium due 15 Dec 2026.', time: '04 Dec', channel: 'SMS', tag: 'sms', screen: 'manageCover' }
+  ];
+
+  const SEED_CASES = [
+    { ref: 'IP-CASE-2041', topic: 'Payment', status: 'Open', owner: 'M-PESA Care · Tigist A.', sla: 'Response within 4 hours',
+      desc: 'My December premium was debited twice.',
+      messages: [
+        { who: 'member', text: 'I see two 150.00 ETB debits on 15 November for the same policy.', when: '03 Dec · 09:12' },
+        { who: 'staff', text: 'Thanks — one debit was a reversal hold, not a second charge. I have raised a reconciliation check with the payments team and will confirm within 4 hours.', when: '03 Dec · 10:05' }
+      ] },
+    { ref: 'IP-CASE-1988', topic: 'Cover', status: 'Resolved', owner: 'Nyala Insurance · Claims desk', sla: 'Closed 28 Nov 2026',
+      desc: 'Policy certificate never arrived.',
+      messages: [
+        { who: 'member', text: 'I never received my policy certificate by SMS.', when: '28 Nov · 14:20' },
+        { who: 'staff', text: 'Certificate re-sent to 0712 345 678 and attached to this case. Marking it resolved.', when: '28 Nov · 16:41' }
+      ] }
+  ];
+
+  state.cases = SEED_CASES.map(function (c) { return { ref: c.ref, topic: c.topic, status: c.status, owner: c.owner, sla: c.sla, desc: c.desc, messages: c.messages.slice() }; });
+
+  /* ── small helpers ── */
+  function money(n) { return Number(n || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function getPkg(id) {
+    const key = id || state.pkg;
+    return PACKAGES.filter(function (p) { return p.id === key; })[0] || PACKAGES[0];
+  }
+  function stampNow() {
+    const d = new Date();
+    const date = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    return date + ' · ' + time + ' EAT';
+  }
+  function nextDueDate() { return state.txnRef ? NEXT_DUE_PAID : NEXT_DUE; }
+  function nextDueLabel() {
+    if (state.coverStatus === 'grace') return '28 Nov 2026';
+    if (state.coverStatus === 'lapsed' || state.coverStatus === 'cancelled') return '—';
+    return nextDueDate();
+  }
+  function nextDueNote() {
+    if (state.coverStatus === 'grace') return '6 days overdue · grace ends 14 Dec';
+    if (state.coverStatus === 'lapsed') return 'cover ended 15 Nov 2026';
+    if (state.coverStatus === 'cancelled') return 'no premium due';
+    return 'in ' + daysToNextPayment() + ' days';
+  }
+
+  /* Goals (FR-16) and the Expense & Bill Tracker live in the shared Trackers page */
+  function openGoals() { location.href = 'Trackers.html?view=goals'; }
+  function openTracker() { location.href = 'Trackers.html?view=bills'; }
+
+  /* ── 7. Invitation / association reference (FR-02) ── */
+  function inviteScreen() {
+    return '<div class="page-heading"><h1>Association invitation</h1><p>Enter the invitation code or association reference your association shared by SMS.</p></div>' +
+      '<div class="card">' +
+        '<div class="field"><label for="inviteCode">Invitation code</label><input id="inviteCode" value="' + esc(state.inviteCode) + '" placeholder="IP-INV-0000" autocomplete="off" oninput="state.inviteCode=this.value"></div>' +
+        '<small class="field-hint">Sent to members of an approved association, cooperative or employer group.</small>' +
+        '<div class="field"><label for="assocRef">Association reference <span style="color:var(--On-Surface-Low);font-weight:500">(optional)</span></label><input id="assocRef" value="' + esc(state.assocRef) + '" placeholder="e.g. ARD-KIRKOS-014" autocomplete="off" oninput="state.assocRef=this.value"></div>' +
+        '<small class="field-hint">Printed on your membership card. We use it to match you to the right group.</small>' +
+      '</div>' +
+      '<div class="notice">' + icon('info') + '<span>No code? You can register as an individual — the same KYC and eligibility rules apply, and you can join a group later.</span></div>';
+  }
+  function verifyMembership() {
+    state.inviteCode = (($('inviteCode') || {}).value || state.inviteCode || '').trim();
+    if (!state.inviteCode) { showToast('Enter the invitation code from your SMS.'); return; }
+    setScreen('verify');
+  }
+  function individualEscape() {
+    state.route = 'individual';
+    state.flow = 'individual';
+    setScreen('choose');
+  }
+
+  /* ── 8. Membership verification result (FR-02) ── */
+  function verifyScreen() {
+    if (state.verifyStatus === 'failed') {
+      return '<div class="state-banner danger">' + icon('alert') + '<div><strong>Membership not verified</strong><span>Code expired or not recognised. Ask your association for a fresh invitation code, or register as an individual.</span></div></div>' +
+        '<div class="card"><div class="card-title">' + icon('users') + 'What we checked</div>' +
+          '<div class="plan-row"><span>Invitation code</span><strong>' + esc(state.inviteCode || '—') + '</strong></div>' +
+          '<div class="plan-row"><span>Association reference</span><strong>' + esc(state.assocRef || 'Not provided') + '</strong></div>' +
+          '<div class="plan-row"><span>Result</span><strong style="color:#9B1C22">Not recognised</strong></div>' +
+          '<div class="plan-row"><span>Reference</span><strong>IP-VER-3091</strong></div>' +
+        '</div>' +
+        '<div class="notice">' + icon('info') + '<span>Verification tries do not affect your cover. Nothing has been submitted to the insurer.</span></div>';
+    }
+    if (state.verifyStatus === 'pending') {
+      return '<div class="state-banner warn">' + icon('clock') + '<div><strong>Partner confirmation in progress</strong><span>' + esc(ASSOCIATION) + ' has been asked to confirm your membership. Expected within 24 hours.</span></div></div>' +
+        '<div class="card"><div class="card-title">' + icon('users') + 'Membership lookup</div>' +
+          '<div class="plan-row"><span>Association</span><strong>' + esc(ASSOCIATION) + '</strong></div>' +
+          '<div class="plan-row"><span>Member match</span><strong>Pending partner confirmation</strong></div>' +
+          '<div class="plan-row"><span>Group</span><strong>Ride-hailing · Kirkos</strong></div>' +
+          '<div class="plan-row"><span>Service level</span><strong>24 hours</strong></div>' +
+        '</div>' +
+        '<div class="notice">' + icon('bell') + '<span>We will send an SMS when membership is confirmed. No payment is collected while we wait.</span></div>';
+    }
+    const pkg = getPkg();
+    return '<div class="status-card">' + icon('check') + '<div><strong>Membership verified</strong><small>You are a member of ' + esc(ASSOCIATION) + '.</small></div></div>' +
+      '<div class="card"><div class="card-title">' + icon('users') + 'Membership match</div>' +
+        '<div class="plan-row"><span>Association</span><strong>' + esc(ASSOCIATION) + '</strong></div>' +
+        '<div class="plan-row"><span>Member match</span><strong>Selam Bekele · confirmed</strong></div>' +
+        '<div class="plan-row"><span>Group</span><strong>Ride-hailing · Kirkos</strong></div>' +
+        '<div class="plan-row"><span>Cover preview</span><strong>' + pkg.name + ' · ' + money(pkg.premium) + ' ETB/mo</strong></div>' +
+      '</div>' +
+      '<div class="notice">' + icon('lock') + '<span>Your association only sees that you enrolled — never your claims or medical documents.</span></div>';
+  }
+  function retryVerification() {
+    state.verifyStatus = 'verified';
+    render();
+    showToast('Membership confirmed by your association.');
+  }
+
+  /* ── 9. Package selection (FR-06) ── */
+  function packagesScreen() {
+    return '<div class="page-heading"><h1>Choose your package</h1><p>All packages are billed monthly through M-PESA. Change cover at renewal, or when your association re-opens enrollment.</p></div>' +
+      '<div class="pkg-list">' + PACKAGES.map(function (p) {
+        const sel = p.id === state.pkg;
+        return '<label class="pkg-card ' + (sel ? 'selected' : '') + '">' +
+          '<input class="pkg-radio" type="radio" name="pkg" aria-label="' + esc(p.name) + ' package" ' + (sel ? 'checked' : '') + ' onchange="selectPackage(\'' + p.id + '\')">' +
+          '<div class="pkg-head"><div class="pkg-name">' + esc(p.name) + (p.tag ? '<span class="pkg-badge">' + esc(p.tag) + '</span>' : '') + '</div>' +
+          '<div class="pkg-price"><b>' + money(p.premium) + '</b> ETB / month</div></div>' +
+          '<ul class="pkg-bullets">' + p.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
+          '</label>';
+      }).join('') + '</div>' +
+      '<div class="pkg-terms"><button type="button" class="small-link" onclick="state.policyBack=\'packages\';setScreen(\'policyDetails\')">Policy terms</button></div>' +
+      '<div class="notice">' + icon('info') + '<span>Waiting periods and exclusions apply. The full product disclosure is shown before you consent.</span></div>';
+  }
+  function selectPackage(id) { state.pkg = id; state.renewPkg = id; render(); }
+
+  /* ── 10. Versioned disclosure + timestamped consent (FR-05, FR-06) ── */
+  function disclosuresScreen() {
+    const pkg = getPkg();
+    const both = state.consentRead && state.consentData;
+    return '<div class="page-heading"><h1>Product disclosure</h1><p>Read and consent before your enrollment is submitted to the insurer.</p></div>' +
+      '<div class="card">' +
+        '<div class="card-title" style="justify-content:space-between">' + icon('file') + 'Income Protection <span class="ver-tag">' + esc(state.consentVersion) + '</span></div>' +
+        '<div class="disc-section"><h3>Insurer</h3><p>' + esc(INSURER) + ', regulated by the National Bank of Ethiopia. Distributed through M-PESA.</p></div>' +
+        '<div class="disc-section"><h3>Your cover</h3>' +
+          '<div class="plan-row"><span>Package</span><strong>' + esc(pkg.name) + '</strong></div>' +
+          '<div class="plan-row"><span>Sum assured</span><strong>' + money(pkg.cover) + ' ETB</strong></div>' +
+          '<div class="plan-row"><span>Premium</span><strong>' + money(pkg.premium) + ' ETB / month</strong></div>' +
+          '<div class="plan-row"><span>Waiting period</span><strong>' + pkg.waiting + ' days</strong></div>' +
+          '<div class="plan-row"><span>Covered</span><strong>' + esc(pkg.members) + '</strong></div>' +
+        '</div>' +
+        '<div class="disc-section"><h3>Benefit limits</h3><ul>' +
+          '<li>Monthly income benefit of up to ' + money(pkg.cover) + ' ETB, paid for a maximum of 3 months per event.</li>' +
+          '<li>One claim per insured person per 12-month period.</li>' +
+          '<li>Benefits are paid to your verified M-PESA wallet.</li>' +
+        '</ul></div>' +
+        '<div class="disc-section"><h3>Exclusions</h3><ul>' +
+          '<li>Pre-existing conditions in the first 12 months.</li>' +
+          '<li>Self-inflicted injury, or injury while committing an offence.</li>' +
+          '<li>Claims without the required evidence (ID, medical report, income evidence).</li>' +
+        '</ul></div>' +
+        '<div class="disc-section"><h3>Claim process</h3><p>Notify M-PESA → upload required evidence → insurer review (5 working days) → decision → payout to your wallet. Requests for information pause the clock until the document arrives.</p></div>' +
+        '<div class="disc-section"><h3>Premium and frequency</h3><p>' + money(pkg.premium) + ' ETB collected monthly from your M-PESA wallet on the 15th. Auto-pay continues until you cancel or the cover lapses. No fee is charged for collection.</p></div>' +
+      '</div>' +
+      '<div class="consent-panel">' +
+        '<label class="term-row" style="margin-bottom:12px"><input type="checkbox" ' + (state.consentRead ? 'checked' : '') + ' onchange="state.consentRead=this.checked;render()"><span>I have read and understood the product disclosures, benefit limits, exclusions and waiting period.</span></label>' +
+        '<label class="term-row"><input type="checkbox" ' + (state.consentData ? 'checked' : '') + ' onchange="state.consentData=this.checked;render()"><span>I consent to share my data with ' + esc(INSURER) + ' for eligibility and claims, and to automatic monthly premium collection from my M-PESA wallet.</span></label>' +
+      '</div>' +
+      (both
+        ? '<div class="receipt-mini"><div class="receipt-mini-head"><span>Consent receipt</span><span class="ver-tag">' + esc(state.consentVersion) + '</span></div>' +
+            '<div class="rm-row"><span>Member</span><b>Selam Bekele</b></div>' +
+            '<div class="rm-row"><span>Association</span><b>' + esc(ASSOCIATION) + '</b></div>' +
+            '<div class="rm-row"><span>Package</span><b>' + esc(pkg.name) + ' · ' + money(pkg.premium) + ' ETB</b></div>' +
+            '<div class="rm-row"><span>Consented at</span><b>' + esc(state.consentAt || stampNow()) + '</b></div>' +
+            '<div class="rm-row"><span>Channel</span><b>M-PESA App</b></div>' +
+          '</div>'
+        : '<div class="state-banner info">' + icon('info') + '<div><strong>Consent not yet recorded</strong><span>Tick both statements to generate the timestamped consent receipt.</span></div></div>');
+  }
+  function submitConsent() {
+    if (!state.consentRead || !state.consentData) { showToast('Tick both consent statements to continue.'); return; }
+    state.consentAt = stampNow();
+    state.enrollStatus = 'pending';
+    state.policyNo = state.approved ? state.policyNo : ENROLL_POLICY;
+    setScreen('enrollStatus');
+    showToast('Consent recorded · ' + state.consentVersion);
+  }
+
+  /* ── 11. Enrollment outcome (FR-07) ── */
+  function enrollStatusScreen() {
+    const pkg = getPkg();
+    if (state.enrollStatus === 'confirmed') {
+      return '<div class="status-card">' + icon('check') + '<div><strong>Enrollment confirmed</strong><small>' + esc(INSURER) + ' has activated your policy.</small></div></div>' +
+        '<div class="card"><div class="card-title">' + icon('shield') + 'Your policy</div>' +
+          '<div class="plan-row"><span>Policy number</span><strong>' + esc(state.approved ? state.policyNo : ENROLL_POLICY) + '</strong></div>' +
+          '<div class="plan-row"><span>Package</span><strong>' + esc(pkg.name) + ' · ' + money(pkg.cover) + ' ETB cover</strong></div>' +
+          '<div class="plan-row"><span>Start date</span><strong>' + esc(COVER_START) + '</strong></div>' +
+          '<div class="plan-row"><span>First premium</span><strong>' + money(pkg.premium) + ' ETB</strong></div>' +
+          '<div class="plan-row"><span>Consent recorded</span><strong>' + esc(state.consentAt || stampNow()) + '</strong></div>' +
+        '</div>' +
+        '<div class="notice">' + icon('wallet') + '<span>Set up payment now, or later from <b>My protection → Manage cover</b>. Cover starts after your first premium.</span></div>';
+    }
+    if (state.enrollStatus === 'declined') {
+      return '<div class="state-banner danger">' + icon('alert') + '<div><strong>Enrollment declined</strong><span>Reason: the insurer could not confirm eligibility for this occupation and group within the pilot rules.</span></div></div>' +
+        '<div class="card"><div class="card-title">' + icon('file') + 'Decision details</div>' +
+          '<div class="plan-row"><span>Reference</span><strong>IP-ENR-7741</strong></div>' +
+          '<div class="plan-row"><span>Reason code</span><strong>ELIG-03 · occupation not enabled</strong></div>' +
+          '<div class="plan-row"><span>Decided by</span><strong>' + esc(INSURER) + '</strong></div>' +
+          '<div class="plan-row"><span>Appeal window</span><strong>30 days</strong></div>' +
+        '</div>';
+    }
+    if (state.enrollStatus === 'failed') {
+      return '<div class="state-banner danger">' + icon('alert') + '<div><strong>We could not submit your request</strong><span>A technical error interrupted the handover to the insurer. Nothing has been charged.</span></div></div>' +
+        '<div class="card"><div class="card-title">' + icon('refresh') + 'What to do next</div>' +
+          '<div class="plan-row"><span>Retry</span><strong>Safe — duplicate requests are blocked</strong></div>' +
+          '<div class="plan-row"><span>Consent on file</span><strong>Valid · ' + esc(state.consentAt || stampNow()) + '</strong></div>' +
+          '<div class="plan-row"><span>Support ref</span><strong>IP-ERR-5120</strong></div>' +
+        '</div>';
+    }
+    return '<div class="status-card pending">' + icon('info') + '<div><strong>Enrollment submitted</strong><small>' + esc(INSURER) + ' is reviewing your request. Cover is not active yet.</small></div></div>' +
+      '<div class="card"><div class="card-title">' + icon('clock') + 'Enrollment timeline</div>' +
+        '<div class="timeline">' +
+          '<div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Consent &amp; request sent</strong><small>' + esc(state.consentAt || 'Just now') + '</small></div></div>' +
+          '<div class="timeline-item"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Insurer eligibility review</strong><small>In progress · service level 24 hours</small></div></div>' +
+          '<div class="timeline-item"><div class="timeline-mark"><i></i></div><div class="timeline-copy"><strong>Policy activation</strong><small>Before first payment</small></div></div>' +
+        '</div>' +
+        '<div class="button-note" style="text-align:left;margin-top:8px">We will send an SMS and an App notification as soon as the insurer responds.</div>' +
+      '</div>' +
+      '<div class="notice">' + icon('bell') + '<span>Nothing is charged until your policy is confirmed. Reference IP-ENR-7741.</span></div>';
+  }
+
+  function offerConsentControls() {
+    return '<div class="consent-panel">' +
+      '<label class="term-row"><input type="checkbox" ' + (state.acceptedConsent ? 'checked' : '') + ' onchange="state.acceptedConsent=this.checked;render()"><span>I have reviewed the <a class="inline-link" href="#policyDetails" onclick="event.preventDefault();event.stopPropagation();setScreen(\'policyDetails\')">policy details</a> and agree to share my details for eligibility review.</span></label>' +
+    '</div>';
+  }
+
+  function verifyFooter() {
+    if (state.verifyStatus === 'pending') return [t('verify.retryNow'), 'retryVerification()', true, 'We will also send an SMS when your partner confirms.', t('verify.notify'), "showToast('SMS reminder scheduled.')", 'dual'];
+    if (state.verifyStatus === 'failed') return [t('verify.retry'), "setScreen('invite')", true, '', t('common.individual'), 'individualEscape()', 'dual'];
+    return [t('verify.continue'), "setScreen('packages')", true, 'Cover starts after insurer approval and first payment.'];
+  }
+  function enrollFooter() {
+    if (state.enrollStatus === 'confirmed') return [t('enroll.pay'), "setScreen('payAuth')", true, 'You can also set up payment later from My protection.'];
+    if (state.enrollStatus === 'declined') return [t('enroll.support'), "openSupport('enrollStatus')", true, '', t('enroll.new'), "setScreen('disclosures')", 'dual'];
+    if (state.enrollStatus === 'failed') return [t('enroll.retry'), "setScreen('disclosures')", true, 'Duplicate submissions are blocked by the prototype.'];
+    return [t('enroll.refresh'), "showToast('No change yet — the insurer usually responds within 24 hours.')", true, 'We will also notify you by SMS.'];
+  }
+  function coverFooter() {
+    if (state.coverStatus === 'cancelled') return ['Reinstate cover', "setScreen('renewal')", true, 'Reinstatement is subject to insurer approval.'];
+    if (state.coverStatus === 'lapsed') return ['Pay premium', "setScreen('payAuth')", true, 'Cover resumes after a successful payment.'];
+    if (state.coverStatus === 'grace') return ['Pay ' + money(getPkg().premium) + ' ETB', "setScreen('payAuth')", true, 'Grace ends 14 Dec — pay to keep cover active.'];
+    return ['Pay premium', "setScreen('payAuth')", true, 'Next due ' + nextDueLabel() + ' · auto-pay active.'];
+  }
+
+  function claimFooter() {
+    if (state.claimDetailId !== 'hist' && state.claimDemo === 'rfi' && !state.claimRfiReceived) {
+      return ['Upload document', 'uploadRfi()', true, 'The decision clock resumes when the document arrives.', 'Get help', "openSupport('claimDetail')", 'dual'];
+    }
+    return ['Back to claims', "setScreen('claims')", true, '', 'Get help', "openSupport('claimDetail')", 'dual'];
+  }
+
+  function render() {
+    const isCover = state.screen === 'home';
+    const isDashboard = state.screen === 'dashboard';
+    const titles = {
+      home: t('title.home'),
+      choose: 'Your details',
+      identity: 'Identity & eligibility',
+      offer: state.flow === 'partner' ? 'Consent & cover' : 'Choose your cover',
+      packages: t('title.packages'),
+      disclosures: t('title.disclosures'),
+      enrollStatus: t('title.enrollStatus'),
+      policyDetails: 'Policy details',
+      idCard: 'Digital ID card',
+      demoIntro: 'Preview demo cover',
+      submitted: 'Request status',
+      dashboard: 'My protection',
+      manageCover: 'Manage cover',
+      cancelCover: 'Cancel cover',
+      renewal: 'Renew cover',
+      claims: 'Claims',
+      claim: 'Start a claim',
+      claimEvidence: 'Required evidence',
+      claimSent: 'Claim tracking',
+      claimDetail: 'Claim tracking',
+      rewards: 'Rewards',
+      rewardDetail: 'Reward detail',
+      help: 'Help & FAQs',
+      support: 'Get help',
+      supportCase: 'Create a case',
+      supportThread: 'Case detail',
+      inbox: 'Inbox',
+      payment: 'Premium payment',
+      payAuth: 'Authorise payment',
+      payReceipt: 'Payment receipt',
+      invite: t('title.invite'),
+      verify: t('title.verify'),
+      goals: 'My Goals',
+      tracker: 'Bills & premiums'
+    };
+    document.documentElement.lang = state.lang;
+    $('headerTitle').textContent = titles[state.screen] || 'Income Protection';
+
+    $('backButton').innerHTML = '<svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+    $('backButton').setAttribute('aria-label', 'Back');
+
+    const rb = $('rightBtn');
+    if (isCover) {
+      rb.style.visibility = 'visible';
+      rb.innerHTML = icon('info');
+      rb.setAttribute('aria-label', 'Preview demo');
+      rb.onclick = () => openDemoPreview();
+    } else if (isDashboard) {
+      rb.style.visibility = 'visible';
+      const unread = unreadCount();
+      rb.innerHTML = icon('bell') + (unread ? '<span class="hdr-badge">' + unread + '</span>' : '');
+      rb.setAttribute('aria-label', 'Inbox · ' + unread + ' unread');
+      rb.onclick = () => setScreen('inbox');
+    } else {
+      rb.style.visibility = 'hidden';
+    }
+
+    const screens = {
+      home: homeScreen, choose: chooseScreen, identity: identityScreen,
+      offer: offerScreen, packages: packagesScreen, disclosures: disclosuresScreen,
+      enrollStatus: enrollStatusScreen, policyDetails: policyDetailsScreen,
+      idCard: idCardScreen,
+      demoIntro: demoIntroScreen, submitted: submittedScreen,
+      dashboard: dashboardScreen, manageCover: manageCoverScreen,
+      cancelCover: cancelCoverScreen, renewal: renewalScreen,
+      claims: claimsTab, claim: claimScreen, claimEvidence: claimEvidenceScreen,
+      claimSent: claimSentScreen, claimDetail: claimDetailScreen,
+      rewards: rewardsTab, rewardDetail: rewardDetailScreen,
+      help: helpTab, support: supportScreen, supportCase: supportCaseScreen,
+      supportThread: supportThreadScreen, inbox: inboxScreen,
+      payment: paymentScreen, payAuth: payAuthScreen, payReceipt: payReceiptScreen,
+      invite: inviteScreen, verify: verifyScreen
+    };
+    $('screen').innerHTML = (screens[state.screen] || homeScreen)();
+
+    if (['claims', 'rewards', 'help', 'inbox', 'rewardDetail', 'supportThread'].indexOf(state.screen) > -1) {
+      $('bottomArea').style.padding = '';
+      $('bottomArea').style.display = 'none';
+      $('bottomArea').innerHTML = '';
+      return;
+    }
+    $('bottomArea').style.display = '';
+
+    $('bottomArea').style.padding = '';
+    const pkg = getPkg();
+    const footers = {
+      home: [state.flow === 'partner' ? t('home.ctaPartner') : t('home.cta'), state.flow === 'partner' ? "setScreen('invite')" : "setScreen('choose')", true, esc(t('home.note')), state.flow === 'partner' ? '' : t('home.invite'), "setScreen('invite')", 'dual'],
+      invite: [t('invite.verify'), 'verifyMembership()', true, '', t('common.individual'), 'individualEscape()', 'dual'],
+      verify: verifyFooter(),
+      packages: [t('packages.continue', { pkg: pkg.name }), "setScreen('disclosures')", true, ''],
+      disclosures: [t('disclosures.submit'), 'submitConsent()', state.consentRead && state.consentData, 'Consent is stored with a timestamp and disclosure version.'],
+      enrollStatus: enrollFooter(),
+      payAuth: ['Pay ' + money(pkg.premium) + ' ETB', 'submitPayment()', state.payPin.length === 4, 'Fee 0.00 ETB · policy ' + esc(state.policyNo)],
+      payReceipt: ['Back to my protection', 'openDashboard()', true, '', 'View contribution history', "setScreen('manageCover')"],
+      manageCover: coverFooter(),
+      cancelCover: ['Confirm cancellation', 'confirmCancel()', !!state.cancelReason, ''],
+      renewal: ['Confirm renewal', 'confirmRenewal()', true, ''],
+      claimEvidence: ['Submit claim', 'submitClaimEvidence()', evidenceComplete(), ''],
+      policyDetails: ['View ID card', "setScreen('idCard')", true, '', 'Download summary', 'downloadSummary()', 'dual'],
+      idCard: ['Done', "setScreen('policyDetails')", true, 'Show this card when you call support or visit a partner hospital.', 'Share card', 'shareCard()', 'dual'],
+      choose: ['Continue', 'continueProfile()', true, ''],
+      identity: state.identityResult === 'referred'
+        ? ['Back to home', "state.identityResult='';returnHome()", true, 'We will SMS the decision — you can close the app.', 'Contact support', "openSupport('identity')", 'dual']
+        : [state.eligibleChecked ? 'View cover options' : 'Check eligibility', 'continueIdentity()', true, 'Eligibility checks are simulated in this prototype.'],
+      offer: ['Continue to disclosure', 'submitEnrollment()', state.planSelected && state.acceptedConsent, ''],
+      demoIntro: ['Open demo dashboard', 'startDemoCover()', true, ''],
+      submitted: ['View my protection', 'openDashboard()', true, ''],
+      dashboard: [state.approved ? 'Pay premium' : 'Setup payment', state.approved ? "setScreen('payAuth')" : "setScreen('payment')", true, ''],
+      payment: state.approved
+        ? ['Save payment preferences', "showToast('Payment preferences saved.');openDashboard()", true, 'Auto-pay runs monthly from your M-PESA wallet.']
+        : ['Payment awaiting quote', "showToast('Payment will be available after the insurer confirms your quote.')", false, 'Premium and schedule are confirmed by the insurer.'],
+      claim: ['Continue to evidence', 'continueClaim()', true, ''],
+      claimSent: ['Track claim', "state.claimDetailId='current';setScreen('claimDetail')", true, '', 'Back to my protection', 'openDashboard()'],
+      claimDetail: claimFooter(),
+      support: ['Create a case', "startCase('Complaint')", true, 'Cases keep one reference from creation to resolution.'],
+      supportCase: ['Submit case', 'createCase()', true, '']
+    };
+    const f = footers[state.screen] || footers.home;
+    const before = state.screen === 'offer' ? offerConsentControls() : '';
+    if (f[6] === 'dual' && f[4]) {
+      $('bottomArea').innerHTML = before +
+        '<div class="footer-dual">' +
+          '<button type="button" class="ghost-solid" onclick="' + f[5] + '">' + esc(f[4]) + '</button>' +
+          '<button class="primary-btn" ' + (f[2] ? '' : 'disabled') + ' onclick="' + f[1] + '">' + esc(f[0]) + '</button>' +
+        '</div>' +
+        (f[3] ? '<div class="button-note">' + f[3] + '</div>' : '');
+      return;
+    }
+    $('bottomArea').innerHTML = before +
+      '<button class="primary-btn" ' + (f[2] ? '' : 'disabled') + ' onclick="' + f[1] + '">' + esc(f[0]) + icon('arrow') + '</button>' +
+      (f[4] ? '<button type="button" class="secondary-btn" onclick="' + f[5] + '">' + esc(f[4]) + '</button>' : '') +
+      (f[3] ? '<div class="button-note">' + f[3] + '</div>' : '');
+  }
+
+  function saveJoinDetails() {
+    if ($('fullName')) state.name = $('fullName').value.trim();
+    if ($('mobile')) state.phone = $('mobile').value.trim();
+  }
+  function toggleOccupationPicker() { state.occupationOpen = !state.occupationOpen; render(); }
+  function chooseOccupation(i) { state.occupation = occupations[i] || ''; state.occupationOpen = false; render(); }
+  function scrollOccupationMenu(e) {
+    const m = e.currentTarget, mul = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? m.clientHeight : 1;
+    const max = m.scrollHeight - m.clientHeight, next = Math.max(0, Math.min(max, m.scrollTop + e.deltaY * mul));
+    if (next !== m.scrollTop) { e.preventDefault(); m.scrollTop = next; }
+  }
+  function handleOccupationKey(e) { if (e.key === 'Escape') { state.occupationOpen = false; render(); } }
+  function onMobileInput(input) { input.value = input.value.replace(/\D/g, '').slice(0, 10); state.phone = input.value; }
+
+  function continueProfile() {
+    saveJoinDetails();
+    if (!state.name || !state.phone || !state.occupation) { showToast('Complete the required fields to continue.'); return; }
+    if (!/^07\d{8}$/.test(state.phone)) { showToast('Use a 10-digit mobile number starting with 07.'); return; }
+    setScreen('identity');
+  }
+  function continueIdentity() {
+    if (state.eligibleChecked) { setScreen('packages'); return; }
+    state.identityNumber = $('identityNumber').value.trim();
+    state.birthDate = $('birthDate').value;
+    state.identityType = $('identityType').value;
+    if (state.identityNumber.length < 5 || !state.birthDate) { showToast('Enter your identity number and date of birth.'); return; }
+    state.eligibleChecked = true;
+    render();
+  }
+  function submitEnrollment() {
+    if (!state.planSelected || !state.acceptedConsent) return;
+    setScreen('disclosures');
+  }
+  function openDashboard() { state.screen = 'dashboard'; state.tab = 'cover'; render(); $('screen').scrollTop = 0; }
+  function continueClaim() {
+    state.claimType = ($('claimType') || {}).value || state.claimType;
+    state.claimDate = ($('claimDate') || {}).value || state.claimDate;
+    state.claimDetails = (($('claimDetails') || {}).value || state.claimDetails || '').trim();
+    if (!state.claimType || !state.claimDate || !state.claimDetails) { showToast('Add the event, date and a short description.'); return; }
+    state.claimEvidence = {};
+    setScreen('claimEvidence');
+  }
+  function submitClaim() { submitClaimEvidence(); }
+  document.addEventListener('input', e => {
+    if (e.target.id === 'identityNumber') state.identityNumber = e.target.value;
+    if (e.target.id === 'birthDate') state.birthDate = e.target.value;
+  });
+
+  render();
+</script>
+<script src="figma-export.js"></script>
+<script src="test-scenarios-data.js"></script>
+<script src="test-scenarios.js"></script>
+</body>
+</html>
